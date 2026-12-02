@@ -64,10 +64,12 @@ h3{margin:0 0 10px;font:italic 1.5rem/1.1 var(--display)}
 .cam-idle p{margin:0}
 .overlay-cue{position:absolute;left:0;right:0;top:0;margin:0;padding:18px 18px 26px;background:linear-gradient(#000000c8,#0000);color:#fff;font:normal clamp(1.1rem,4.6vw,1.5rem)/1.3 var(--display);text-align:center;text-wrap:balance}
 .countdown{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font:normal 7rem/1 var(--display)}
-.rec{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#000a;color:#fff;font-size:.85rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.rec{position:absolute;left:12px;bottom:18px;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#000a;color:#fff;font-size:.85rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .rec::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rec)}
 @media (prefers-reduced-motion:no-preference){.rec::before{animation:blink 1s steps(2) infinite}}
 @keyframes blink{50%{opacity:.2}}
+.cam-stop{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 18px;border:0;border-radius:99px;background:var(--rec);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 4px 14px #0007}
+.cam-stop::before{content:"";width:14px;height:14px;border-radius:3px;background:#fff}
 
 .status{font-weight:600;color:#f3c598;min-height:1.5em;font-variant-numeric:tabular-nums}
 .cue{margin:0;max-width:30ch;font:normal clamp(1.6rem,4.4vw,2.6rem)/1.24 var(--display);letter-spacing:-.025em;text-wrap:balance}
@@ -166,6 +168,7 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
       <p id="overlayCue" class="overlay-cue" hidden></p>
       <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
       <span id="recBadge" class="rec" hidden>REC <b id="recTime">00:00</b></span>
+      <button id="camStop" type="button" class="cam-stop" hidden>Parar</button>
       <div id="camIdle" class="cam-idle">
         <p id="camMsg">Coloque o fone, apoie o celular na altura dos olhos e ligue a câmera.</p>
         <button id="camOn" type="button" class="ghost">Ligar câmera</button>
@@ -229,6 +232,9 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
       </label>
       <label for="screen">Durante a gravação
         <select id="screen"><option value="top" selected>Mostrar a frase no topo da tela</option><option value="none">Só ouvir no fone</option></select>
+      </label>
+      <label for="voicerec">Voz guia na gravação
+        <select id="voicerec"><option value="on" selected>Ligada (use fone de ouvido)</option><option value="off">Desligada (só a frase na tela)</option></select>
       </label>
       <div class="voice-row">
         <label for="voice">Voz
@@ -358,11 +364,13 @@ async function run(from){
   try{
     for(let i=index;i<phrases.length;i++){
       if(token!==session)return;
-      index=i;setStatus('Ouça a frase');render();
+      const silent=recording&&$('voicerec').value==='off';
+      index=i;setStatus(silent?'Leia a frase':'Ouça a frase');render();
       const reps=Number($('reps').value);
       for(let r=0;r<reps;r++){
         if(r>0&&!(await sleep(700,token)))return;
-        await say(phrases[i]);
+        if(silent){if(!(await sleep(Math.max(1500,countWords(phrases[i])/2.4*1000/Number($('rate').value)),token)))return}
+        else await say(phrases[i]);
         if(token!==session)return;
       }
       if(!(await waitGap(gapFor(phrases[i]),token,i===phrases.length-1)))return;
@@ -400,7 +408,7 @@ function render(){
   $('upnext').textContent=nxt?'Depois: '+nxt:'';
   const ov=$('overlayCue');
   ov.textContent=phrases[index]||'';
-  ov.hidden=!(mode==='gravar'&&$('screen').value==='top'&&phrases.length&&(recording||stream));
+  ov.hidden=!(mode==='gravar'&&($('screen').value==='top'||$('voicerec').value==='off')&&phrases.length&&(recording||stream));
   const play=$('play');
   play.className='primary';
   if(mode==='gravar'){
@@ -457,15 +465,15 @@ let gl=null,uni={},fxLoop=null,fxReady=false;
 const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS=[
 'precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 px;',
-'uniform float sm,br,wa,sa,pk,li,co;',
+'uniform float sm,br,wa,sa,pk,li,co;uniform vec2 off,scl;',
 'float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}',
 'float skin(vec3 c){float cb=-.168736*c.r-.331264*c.g+.5*c.b;float cr=.5*c.r-.418688*c.g-.081312*c.b;',
 ' float a=smoothstep(-.24,-.17,cb)*(1.-smoothstep(-.01,.04,cb));',
 ' float b=smoothstep(.01,.045,cr)*(1.-smoothstep(.18,.25,cr));',
 ' return a*b*smoothstep(.1,.22,luma(c));}',
-'void main(){vec3 c=texture2D(t,v).rgb;vec3 s=c;float ws=1.;',
+'void main(){vec2 uv=off+v*scl;vec3 c=texture2D(t,uv).rgb;vec3 s=c;float ws=1.;',
 ' for(int i=0;i<8;i++){float an=float(i)*.7853982;vec2 d=vec2(cos(an),sin(an))*px;',
-'  for(int r=1;r<=2;r++){vec3 q=texture2D(t,v+d*float(r)).rgb;vec3 df=q-c;float w=exp(-dot(df,df)*45.)/float(r);s+=q*w;ws+=w;}}',
+'  for(int r=1;r<=2;r++){vec3 q=texture2D(t,uv+d*float(r)).rgb;vec3 df=q-c;float w=exp(-dot(df,df)*45.)/float(r);s+=q*w;ws+=w;}}',
 ' vec3 bl=s/ws;float k=skin(c);',
 ' c=mix(c,bl,clamp(k*sm,0.,1.));',
 ' c+=br;c=(c-.5)*(1.+co)+.5;',
@@ -492,21 +500,23 @@ function initGL(){
     const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    for(const n of ['t','px','sm','br','wa','sa','pk','li','co'])uni[n]=gl.getUniformLocation(pr,n);
+    for(const n of ['t','px','sm','br','wa','sa','pk','li','co','off','scl'])uni[n]=gl.getUniformLocation(pr,n);
     gl.uniform1i(uni.t,0);
     fxReady=true;return true;
   }catch(e){gl=null;return false}
 }
-function filterOn(){return fxReady&&filterKey!=='natural'}
+function filterOn(){return fxReady}
 function drawFx(){
   const v=$('preview'),cv=$('fx');
   if(filterOn()&&v.readyState>=2&&v.videoWidth){
-    const sc=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
-    const w=Math.round(v.videoWidth*sc/2)*2,h=Math.round(v.videoHeight*sc/2)*2;
+    const vw=v.videoWidth,vh=v.videoHeight,A=9/16;
+    let cw=vw,ch=vh;if(vw/vh>A)cw=vh*A;else ch=vw/A;
+    const sc=Math.min(1,1280/ch);
+    const w=Math.round(cw*sc/2)*2,h=Math.round(ch*sc/2)*2;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
     try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v)}catch(e){}
     const f=FILTERS[filterKey],k=intensity/100,r=Math.max(1.5,w/260);
-    gl.uniform2f(uni.px,r/w,r/h);
+    gl.uniform2f(uni.px,r/w*(cw/vw),r/h*(ch/vh));gl.uniform2f(uni.scl,cw/vw,ch/vh);gl.uniform2f(uni.off,(1-cw/vw)/2,(1-ch/vh)/2);
     gl.uniform1f(uni.sm,f.smooth*k);gl.uniform1f(uni.br,f.bright*k);gl.uniform1f(uni.wa,f.warm*k);
     gl.uniform1f(uni.sa,f.sat*k);gl.uniform1f(uni.pk,f.pink*k);gl.uniform1f(uni.li,f.lift*k);gl.uniform1f(uni.co,f.contrast*k);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -576,7 +586,7 @@ async function startRecording(){
   if(!phrases.length)return;
   if(!(await ensureCamera()))return;
   $('result').hidden=true;
-  recording=true;render();
+  recording=true;render();$('camStop').hidden=false;$('cam').scrollIntoView({behavior:'smooth',block:'center'});
   const token=session;
   const cd=$('countdown');cd.hidden=false;
   for(const n of [3,2,1]){cd.textContent=n;setStatus('Prepare-se');await new Promise(r=>setTimeout(r,900));if(!recording){cd.hidden=true;return}}
@@ -602,7 +612,7 @@ async function stopRecording(){
   if(!recording)return;
   stopVoice();
   await new Promise(r=>setTimeout(r,600));
-  recording=false;clearInterval(recTick);$('recBadge').hidden=true;$('countdown').hidden=true;
+  recording=false;clearInterval(recTick);$('recBadge').hidden=true;$('camStop').hidden=true;$('countdown').hidden=true;
   if(recorder&&recorder.state!=='inactive')recorder.stop();
   keepAwake(false);index=0;buildChips();render();setStatus('Gravação encerrada');
 }
@@ -659,6 +669,7 @@ $('play').onclick=()=>{
 $('repeat').onclick=()=>jump(index);
 $('prev').onclick=()=>jump(index-1);
 $('next').onclick=()=>jump(index+1);
+$('camStop').onclick=()=>stopRecording();
 $('retake').onclick=()=>{$('result').hidden=true;index=0;startRecording()};
 $('share').onclick=async()=>{try{await navigator.share({files:[takeFile],title:'Meu vídeo RoteiroVox'})}catch(e){}};
 $('testVoice').onclick=()=>{unlockSpeech();if(active||recording)return;stopVoice();setTimeout(()=>{say('Oi! Eu vou ler o seu roteiro, uma frase por vez.').catch(()=>{})},60)};
@@ -680,7 +691,7 @@ $('scriptText').addEventListener('input',()=>{
     setStatus(paused?'Roteiro alterado · toque em Retomar':statusIdle());
   },350);
 });
-for(const key of ['rate','gap','reps','short','screen']){
+for(const key of ['rate','gap','reps','short','screen','voicerec']){
   const sel=$(key);const v=store.get(key,null);
   if(v!==null&&Array.from(sel.options).some(o=>o.value===v))sel.value=v;
   sel.addEventListener('change',()=>{store.set(key,sel.value);if(key==='short'){stopVoice();build(true);setStatus(statusIdle())}render()});
