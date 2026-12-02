@@ -54,6 +54,7 @@ h3{margin:0 0 10px;font:italic 1.5rem/1.1 var(--display)}
 
 /* Estúdio */
 .player{margin-top:0;border:0;border-radius:0 0 26px 26px;background:var(--studio);color:var(--studio-text);display:grid;gap:16px}
+.mode-title{display:grid;gap:2px}.mode-title strong{font:italic 1.6rem/1.1 var(--display)}.mode-title span{color:var(--studio-muted);font-size:.95rem}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#2c2630;border-radius:14px;max-width:420px}
 .modes button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--studio-muted);font-weight:700;cursor:pointer}
 .modes button[aria-pressed="true"]{background:var(--studio-2);color:var(--studio-text);box-shadow:inset 0 0 0 1px var(--studio-line)}
@@ -157,7 +158,8 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
   <div class="mast"><div class="disc" aria-hidden="true"></div><h1>Roteiro<em>Vox</em></h1><p class="intro">Seu roteiro no fone. Sua voz na câmera.</p></div>
 
   <section class="player" id="player" aria-label="Estúdio">
-    <div class="modes" role="group" aria-label="Modo de uso">
+    <div class="mode-title"><strong>Só voz</strong><span>Ouça o roteiro no fone e grave com a câmera que você quiser.</span></div>
+    <div class="modes" role="group" aria-label="Modo de uso" hidden>
       <button id="modeEnsaio" type="button" aria-pressed="true">Ensaiar</button>
       <button id="modeGravar" type="button" aria-pressed="false">Gravar vídeo</button>
     </div>
@@ -186,7 +188,7 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
     <p id="upnext" class="upnext"></p>
 
     <div class="controls">
-      <button id="play" type="button" class="primary">Começar ensaio</button>
+      <button id="play" type="button" class="primary">Começar</button>
       <button id="prev" type="button" aria-label="Frase anterior">Voltar</button>
       <button id="repeat" type="button" aria-label="Repetir frase">Repetir</button>
       <button id="next" type="button" aria-label="Próxima frase">Avançar</button>
@@ -230,10 +232,10 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
       <label for="short">Tamanho dos trechos
         <select id="short"><option value="0" selected>Frase inteira</option><option value="1">Quebrar frases longas nas vírgulas</option></select>
       </label>
-      <label for="screen">Durante a gravação
+      <label for="screen" hidden>Durante a gravação
         <select id="screen"><option value="top" selected>Mostrar a frase no topo da tela</option><option value="none">Só ouvir no fone</option></select>
       </label>
-      <label for="voicerec">Voz guia na gravação
+      <label for="voicerec" hidden>Voz guia na gravação
         <select id="voicerec"><option value="on" selected>Ligada (use fone de ouvido)</option><option value="off">Desligada (só a frase na tela)</option></select>
       </label>
       <div class="voice-row">
@@ -252,11 +254,12 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
   </section>
 
   <section class="tips">
-    <h2>Antes de gravar</h2>
+    <h2>Como usar</h2>
     <ul>
-      <li>Use fone de ouvido. Sem fone, o microfone capta a voz guia e ela entra no vídeo.</li>
-      <li>Deixe o app aberto na tela enquanto grava. Se você trocar de app, a gravação para.</li>
-      <li>Grave em partes se preferir: escolha a frase em “Começar de uma frase” e grave só aquele trecho.</li>
+      <li>Conecte o fone (com fio ou bluetooth) no aparelho onde o RoteiroVox está aberto.</li>
+      <li>Grave com outro aparelho: a câmera do celular, um segundo celular ou o computador. Assim o vídeo sai na melhor qualidade.</li>
+      <li>Deixe o RoteiroVox aberto na tela. Se o aparelho bloquear ou você trocar de app, a voz para.</li>
+      <li>Travou? Toque em Repetir. Quer gravar só um trecho? Escolha a frase em “Começar de uma frase”.</li>
       <li>No iPhone, use o Safari. No Android, use o Chrome.</li>
     </ul>
   </section>
@@ -415,7 +418,7 @@ function render(){
     play.textContent=recording?'Parar gravação':'Gravar';
     play.classList.add(recording?'is-stop':'is-rec');
   }else{
-    play.textContent=active?'Pausar':paused?'Retomar':done?'Ensaiar de novo':'Começar ensaio';
+    play.textContent=active?'Pausar':paused?'Retomar':done?'Começar de novo':'Começar';
     if(active)play.classList.add('is-pause');
   }
   play.disabled=!ttsOK||!phrases.length;
