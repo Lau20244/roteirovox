@@ -274,7 +274,7 @@ const ttsOK=!!synth&&typeof SpeechSynthesisUtterance==='function';
 const PREFIX='roteiroVox.';
 /* Voz de IA (OpenAI via Supabase) */
 const TTS_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/tts';
-const TTS_KEY='';
+const TTS_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
 const AI_OK=TTS_URL.startsWith('https://');
 const AI_VOICES=[['ai:nova','Nova · feminina, clara'],['ai:coral','Coral · feminina, calorosa'],['ai:shimmer','Shimmer · feminina, suave'],['ai:onyx','Onyx · masculina, grave'],['ai:ash','Ash · masculina, leve']];
 const aiCache=new Map();
@@ -283,7 +283,7 @@ let playerUnlocked=false,sayResolve=null;
 function aiFetch(text,voice){
   const key=voice+'|'+text;
   if(aiCache.has(key))return aiCache.get(key);
-  const pr=fetch(TTS_URL,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},TTS_KEY?{'Authorization':'Bearer '+TTS_KEY,'apikey':TTS_KEY}:{}),body:JSON.stringify({text,voice:voice.slice(3)})})
+  const pr=fetch(TTS_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TTS_KEY,'apikey':TTS_KEY},body:JSON.stringify({text,voice:voice.slice(3)})})
     .then(r=>{if(!r.ok)throw new Error('tts '+r.status);return r.blob()})
     .then(b=>URL.createObjectURL(b));
   pr.catch(()=>aiCache.delete(key));
