@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ensaie e grave seus vídeos com o roteiro sendo soprado no fone, frase por frase.">
+<style>[hidden]{display:none!important}</style>
+<title>RoteiroVox</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#241d29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RoteiroVox">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap">
+<style>
+/* Layout: masthead + estúdio escuro colado nele; abaixo, cartões claros de roteiro, ritmo e lista. Visual único e deliberado (sem tema escuro alternativo). */
+:root{
+  --ink:#241d29;--plum:#493139;--copper:#91613a;--peach:#f4bc8d;--peach-soft:#ffd09e;
+  --paper:#f3eee6;--card:#fffaf3;--line:#dacfc2;--text:#26212a;--muted:#6b5f58;
+  --studio:#211d24;--studio-2:#382f39;--studio-line:#665561;--studio-text:#fff7ed;--studio-muted:#cdb9b0;
+  --sage:#e7eadc;--sage-line:#cbd2bd;--rec:#e0483b;--focus:#a75528;
+  --display:Georgia,"Times New Roman",serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 var(--body)}
+main{max-width:900px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select,textarea,input{font:inherit}
+button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+
+.brand{display:flex;align-items:center;gap:10px;padding:0 0 18px;color:#332c2b;font-weight:600}
+.monogram{display:grid;place-items:center;width:39px;height:39px;background:var(--ink);border-radius:50%;color:#f1cd9d;font:italic 22px var(--display)}
+
+.mast{isolation:isolate;position:relative;overflow:hidden;border-radius:26px 26px 0 0;padding:clamp(24px,5vw,48px);background:radial-gradient(ellipse at 72% 0%,#8e5438,transparent 57%),linear-gradient(118deg,var(--ink) 15%,var(--plum) 65%,var(--copper));color:#fff4dc}
+.mast h1{position:relative;margin:0 0 10px;font:normal clamp(3.1rem,9vw,5.6rem)/1 var(--display);letter-spacing:-.07em}
+.mast h1 em{color:var(--peach-soft)}
+.intro{position:relative;margin:0;max-width:60%;color:#f7e5d9}
+.disc{position:absolute;z-index:-1;right:-56px;top:-37%;height:180%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#231d25 0 2%,#d9ab71 2.4% 11%,transparent 11.5%),repeating-radial-gradient(circle,transparent 0 3px,#ffdfc72b 4px,transparent 5px),conic-gradient(from 25deg,#1d1824,#c0855c,#413034,#1b1721,#bd8059,#241d28);opacity:.75;-webkit-mask-image:linear-gradient(90deg,transparent,#000 37%);mask-image:linear-gradient(90deg,transparent,#000 37%)}
+@media (prefers-reduced-motion:no-preference){.playing-now .disc{animation:spin 9s linear infinite}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+section{border-radius:22px;border:1px solid var(--line);background:var(--card);padding:clamp(20px,4vw,34px);margin:18px 0 0}
+h2{margin:0 0 14px;font:italic 2rem/1.05 var(--display);letter-spacing:-.04em;text-wrap:balance}
+h2 label{font:inherit}
+h3{margin:0 0 10px;font:italic 1.5rem/1.1 var(--display)}
+.small{font-size:.9rem;color:var(--muted)}
+
+/* Estúdio */
+.player{margin-top:0;border:0;border-radius:0 0 26px 26px;background:var(--studio);color:var(--studio-text);display:grid;gap:16px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#2c2630;border-radius:14px;max-width:420px}
+.modes button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--studio-muted);font-weight:700;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--studio-2);color:var(--studio-text);box-shadow:inset 0 0 0 1px var(--studio-line)}
+
+.cam{position:relative;width:100%;max-width:420px;aspect-ratio:9/16;max-height:72svh;margin:0 auto;border-radius:20px;overflow:hidden;background:#120f14;box-shadow:inset 0 0 0 1px var(--studio-line)}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam-idle{position:absolute;inset:0;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;color:var(--studio-muted)}
+.cam-idle p{margin:0}
+.overlay-cue{position:absolute;left:0;right:0;top:0;margin:0;padding:18px 18px 26px;background:linear-gradient(#000000c8,#0000);color:#fff;font:normal clamp(1.1rem,4.6vw,1.5rem)/1.3 var(--display);text-align:center;text-wrap:balance}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font:normal 7rem/1 var(--display)}
+.rec{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#000a;color:#fff;font-size:.85rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.rec::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rec)}
+@media (prefers-reduced-motion:no-preference){.rec::before{animation:blink 1s steps(2) infinite}}
+@keyframes blink{50%{opacity:.2}}
+
+.status{font-weight:600;color:#f3c598;min-height:1.5em;font-variant-numeric:tabular-nums}
+.cue{margin:0;max-width:30ch;font:normal clamp(1.6rem,4.4vw,2.6rem)/1.24 var(--display);letter-spacing:-.025em;text-wrap:balance}
+.upnext{margin:0;color:var(--studio-muted);font-size:.95rem;min-height:1.5em}
+.recording .cue,.recording .upnext{display:none}
+
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+.controls button,.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:8px 10px;border-radius:14px;background:var(--studio-2);color:var(--studio-text);border:1px solid var(--studio-line);font-weight:650;cursor:pointer;text-decoration:none;text-align:center}
+.controls button::before{content:"";width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+.primary,.controls .primary{background:var(--peach);color:#32201c;border-color:var(--peach)}
+.recording-live #play{background:var(--rec);border-color:var(--rec);color:#fff}
+.ghost{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:600;cursor:pointer}
+.player .ghost{border-color:var(--studio-line)}
+.keys{margin:0;font-size:.82rem;color:var(--studio-muted)}
+@media (hover:none){.keys{display:none}}
+
+#play{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3l15 9-15 9z'/%3E%3C/svg%3E")}
+#play.is-pause{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h5v18H5zm9 0h5v18h-5z'/%3E%3C/svg%3E")}
+#play.is-rec{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3C/svg%3E")}
+#play.is-stop{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='2'/%3E%3C/svg%3E")}
+#prev{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 4L8 12l13 8zM3 4h3v16H3z'/%3E%3C/svg%3E")}
+#repeat{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 10a8 8 0 1 1 .5 6' fill='none' stroke='black' stroke-width='2.4'/%3E%3Cpath d='M2 4v8h8z'/%3E%3C/svg%3E")}
+#next{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4l13 8-13 8zM18 4h3v16h-3z'/%3E%3C/svg%3E")}
+
+.result{display:grid;gap:12px;padding:18px;border-radius:18px;background:#2c2630}
+.result video{width:100%;max-width:320px;max-height:60svh;border-radius:14px;background:#000;margin:0 auto}
+.result-actions{display:flex;flex-wrap:wrap;gap:8px}
+.result-actions>*{flex:1 1 150px}
+.result .small{color:var(--studio-muted);margin:0}
+
+/* Filtros */
+.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam.fx-on video{opacity:0}
+.fxbar{display:grid;gap:12px;max-width:420px;width:100%;margin:0 auto}
+.fxbar-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.fxbar-head span{font-weight:400;font-size:.85rem;color:var(--studio-muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:42px;padding:6px 14px;border-radius:99px;border:1px solid var(--studio-line);background:transparent;color:var(--studio-text);font-weight:600;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--peach);border-color:var(--peach);color:#32201c}
+.range{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:.9rem;color:var(--studio-muted)}
+.range input{width:100%;accent-color:var(--peach);min-height:32px}
+.range output{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--studio-text)}
+
+/* Roteiro */
+.row-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.row-head h2{margin-bottom:8px}
+textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;border-radius:12px;background:#fffdf8;color:var(--text);line-height:1.6;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.script p.small{margin:12px 0 0}
+
+/* Ritmo */
+.rhythm{background:var(--sage);border-color:var(--sage-line)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.settings label{display:grid;gap:6px;font-weight:600;min-width:0}
+.settings select{width:100%;min-height:50px;padding:8px 12px;border:1px solid #aa9e92;border-radius:12px;background:#fffdf8;color:var(--text)}
+.voice-row{display:flex;gap:8px;align-items:end}
+.voice-row label{flex:1}
+.voice-row .ghost{min-height:50px;background:#fffdf8;border-color:#aa9e92}
+.rhythm p{margin:14px 0 0;color:#444a3e}
+
+/* Lista */
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list button{width:100%;display:grid;grid-template-columns:2.2em 1fr;gap:6px;padding:12px 14px;border:0;border-bottom:1px solid #ded3c7;background:transparent;color:inherit;text-align:left;cursor:pointer;border-radius:0}
+.list button span{color:var(--muted);font-variant-numeric:tabular-nums}
+.list button[aria-current="true"]{background:#e6ead7;border-radius:10px;box-shadow:inset 5px 0 0 #657648}
+.empty{color:var(--muted);margin:0}
+
+/* Dicas */
+.tips ul{margin:0;padding-left:1.2em;display:grid;gap:8px;max-width:65ch}
+
+@media (max-width:560px){
+  .intro{max-width:78%}
+  .disc{right:-85px}
+  .controls{grid-template-columns:repeat(3,1fr)}
+  .controls #play{grid-column:1/-1}
+  .controls button{min-height:54px;font-size:.95rem}
+}
+</style>
+</head>
+<body>
+
+<main id="app">
+  <header class="brand"><span class="monogram" aria-hidden="true">Ka</span><span>por Kellen Aquino</span></header>
+  <div class="mast"><div class="disc" aria-hidden="true"></div><h1>Roteiro<em>Vox</em></h1><p class="intro">Seu roteiro no fone. Sua voz na câmera.</p></div>
+
+  <section class="player" id="player" aria-label="Estúdio">
+    <div class="modes" role="group" aria-label="Modo de uso">
+      <button id="modeEnsaio" type="button" aria-pressed="true">Ensaiar</button>
+      <button id="modeGravar" type="button" aria-pressed="false">Gravar vídeo</button>
+    </div>
+
+    <div id="cam" class="cam" hidden>
+      <video id="preview" playsinline muted autoplay></video>
+      <canvas id="fx" hidden></canvas>
+      <p id="overlayCue" class="overlay-cue" hidden></p>
+      <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
+      <span id="recBadge" class="rec" hidden>REC <b id="recTime">00:00</b></span>
+      <div id="camIdle" class="cam-idle">
+        <p id="camMsg">Coloque o fone, apoie o celular na altura dos olhos e ligue a câmera.</p>
+        <button id="camOn" type="button" class="ghost">Ligar câmera</button>
+      </div>
+    </div>
+
+    <div id="fxbar" class="fxbar" hidden>
+      <div class="fxbar-head">Filtro <span id="fxNote">O vídeo sai com o filtro aplicado</span></div>
+      <div id="chips" class="chips" role="group" aria-label="Filtro"></div>
+      <label class="range" for="intensity">Intensidade <input id="intensity" type="range" min="0" max="100" step="5" value="70"><output id="intensityOut">70</output></label>
+    </div>
+
+    <div id="status" class="status" role="status"></div>
+    <p id="cue" class="cue"></p>
+    <p id="upnext" class="upnext"></p>
+
+    <div class="controls">
+      <button id="play" type="button" class="primary">Começar ensaio</button>
+      <button id="prev" type="button" aria-label="Frase anterior">Voltar</button>
+      <button id="repeat" type="button" aria-label="Repetir frase">Repetir</button>
+      <button id="next" type="button" aria-label="Próxima frase">Avançar</button>
+    </div>
+    <p class="keys">No computador: espaço começa ou pausa, setas trocam de frase, R repete.</p>
+
+    <div id="result" class="result" hidden>
+      <h3>Seu vídeo</h3>
+      <video id="take" controls playsinline></video>
+      <div class="result-actions">
+        <a id="download" class="btn primary" href="#" download>Baixar vídeo</a>
+        <button id="share" type="button" class="btn" hidden>Salvar no celular</button>
+        <button id="retake" type="button" class="btn">Gravar de novo</button>
+      </div>
+      <p id="takeInfo" class="small"></p>
+    </div>
+  </section>
+
+  <section class="script">
+    <div class="row-head"><h2><label for="scriptText">Seu roteiro</label></h2><span id="stats" class="small"></span></div>
+    <textarea id="scriptText" rows="8" spellcheck="true"></textarea>
+    <div class="row">
+      <button id="sample" type="button" class="ghost">Usar roteiro de exemplo</button>
+      <button id="clear" type="button" class="ghost">Apagar roteiro</button>
+    </div>
+    <p class="small">Uma ideia por linha funciona melhor. Ponto final, interrogação e exclamação também separam as frases. Seu texto fica salvo neste aparelho.</p>
+  </section>
+
+  <section class="rhythm">
+    <h2>Ritmo</h2>
+    <div class="settings">
+      <label for="rate">Velocidade da voz
+        <select id="rate"><option value=".6">Bem devagar</option><option value=".8" selected>Devagar</option><option value="1">Normal</option><option value="1.15">Rápida</option></select>
+      </label>
+      <label for="gap">Seu tempo para repetir
+        <select id="gap"><option value="auto" selected>Conforme o tamanho da frase</option><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="12">12 segundos</option><option value="20">20 segundos</option></select>
+      </label>
+      <label for="reps">Quantas vezes ouvir cada frase
+        <select id="reps"><option value="1" selected>Uma vez</option><option value="2">Duas vezes</option></select>
+      </label>
+      <label for="short">Tamanho dos trechos
+        <select id="short"><option value="0" selected>Frase inteira</option><option value="1">Quebrar frases longas nas vírgulas</option></select>
+      </label>
+      <label for="screen">Durante a gravação
+        <select id="screen"><option value="top" selected>Mostrar a frase no topo da tela</option><option value="none">Só ouvir no fone</option></select>
+      </label>
+      <div class="voice-row">
+        <label for="voice">Voz
+          <select id="voice"><option value="">Melhor voz disponível</option></select>
+        </label>
+        <button id="testVoice" type="button" class="ghost">Ouvir</button>
+      </div>
+    </div>
+    <p>O seu tempo começa quando a voz termina a frase, inclusive na última. Se travar, toque em Repetir: a frase volta e o tempo recomeça.</p>
+  </section>
+
+  <section>
+    <h2>Começar de uma frase</h2>
+    <ol id="list" class="list"></ol>
+  </section>
+
+  <section class="tips">
+    <h2>Antes de gravar</h2>
+    <ul>
+      <li>Use fone de ouvido. Sem fone, o microfone capta a voz guia e ela entra no vídeo.</li>
+      <li>Deixe o app aberto na tela enquanto grava. Se você trocar de app, a gravação para.</li>
+      <li>Grave em partes se preferir: escolha a frase em “Começar de uma frase” e grave só aquele trecho.</li>
+      <li>No iPhone, use o Safari. No Android, use o Chrome.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const synth=window.speechSynthesis;
+const ttsOK=!!synth&&typeof SpeechSynthesisUtterance==='function';
+const PREFIX='roteiroVox.';
+const store={
+  get(k,d){try{const v=localStorage.getItem(PREFIX+k);if(v!==null)return v;const old=localStorage.getItem('falaKellen.'+(k==='script'?'roteiro':k));return old===null?d:old}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(PREFIX+k,v)}catch(e){}}
+};
+const SAMPLE=['Deixa eu te mostrar uma coisa que talvez esteja acontecendo dentro da sua casa.','Imagina que este copo é você no fim do dia.','Aqui vai uma noite mal dormida.','Aqui, a preocupação com uma conta que venceu.','Aí seu filho derrama o leite e você perde a paciência.','O que fez o copo transbordar já vinha se acumulando.','Antes de responder, vale perguntar: o que eu trouxe comigo hoje?'].join('\n');
+
+let phrases=[],index=0,active=false,session=0,timer=null,done=false,paused=false,mode='ensaio',unlocked=false;
+let stream=null,recorder=null,chunks=[],recStart=0,recTick=null,takeUrl=null,takeFile=null,wakeLock=null,recording=false;
+
+/* ---------- Texto ---------- */
+const ABBR=/\b(Dr|Dra|Sr|Sra|Srta|Prof|Profa|Av|Obs|pág|Pág|cap|Cap|vol|Vol|Ltda|núm|Núm)\.(?=\s)/g;
+function countWords(s){return s.trim().split(/\s+/).filter(Boolean).length}
+function splitScript(text,short){
+  const out=[];
+  for(const line of text.split(/\n+/)){
+    const prot=line.replace(ABBR,'$1․');
+    const sentences=prot.replace(/([.!?…]+["”»)]?)\s+/g,'$1\u0000').split('\u0000');
+    for(let s of sentences){
+      s=s.replace(/․/g,'.').trim();
+      if(!s)continue;
+      if(short&&countWords(s)>10){
+        const parts=s.replace(/([,;:])\s+/g,'$1\u0000').split('\u0000');
+        let acc='';
+        for(const p of parts){
+          if(acc&&countWords(acc)+countWords(p)>10){out.push(acc);acc=p}
+          else acc=acc?acc+' '+p:p;
+        }
+        if(acc)out.push(acc);
+      }else out.push(s);
+    }
+  }
+  return out;
+}
+function gapFor(phrase){
+  const g=$('gap').value;
+  if(g!=='auto')return Number(g);
+  return Math.min(15,Math.max(3,Math.round(2+countWords(phrase)*0.5)));
+}
+
+/* ---------- Vozes ---------- */
+function ptVoices(){return ttsOK?synth.getVoices().filter(v=>/^pt([-_]|$)/i.test(v.lang)):[]}
+function voiceScore(v){let s=0;if(/^pt[-_]br$/i.test(v.lang))s+=10;if(/natural|neural|premium|enhanced|aprimorad|google|online/i.test(v.name))s+=5;return s}
+function chosenVoice(){
+  const vs=ptVoices();const sel=$('voice').value;
+  return vs.find(v=>v.voiceURI===sel)||vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null;
+}
+function refreshVoices(){
+  const sel=$('voice');const want=store.get('voice',sel.value);
+  sel.replaceChildren(new Option('Melhor voz disponível',''));
+  for(const v of ptVoices())sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));
+  if(Array.from(sel.options).some(o=>o.value===want))sel.value=want;
+}
+function unlockSpeech(){
+  if(!ttsOK||unlocked)return;
+  const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u);unlocked=true;
+}
+function say(text){
+  return new Promise((resolve,reject)=>{
+    const u=new SpeechSynthesisUtterance(text);
+    const v=chosenVoice();u.lang=v?v.lang:'pt-BR';if(v)u.voice=v;
+    u.rate=Number($('rate').value);
+    u.onend=()=>resolve();
+    u.onerror=e=>{(e.error==='interrupted'||e.error==='canceled')?resolve():reject(e)};
+    synth.speak(u);
+  });
+}
+function sleep(ms,token){return new Promise(r=>{timer=setTimeout(()=>r(token===session),ms)})}
+function waitGap(seconds,token,isLast){
+  return new Promise(resolve=>{
+    const until=Date.now()+seconds*1000;
+    (function tick(){
+      if(token!==session)return resolve(false);
+      const left=until-Date.now();
+      if(left<=0)return resolve(true);
+      setStatus('Sua vez · '+(isLast?'encerra em ':'próxima frase em ')+Math.ceil(left/1000)+' s');
+      timer=setTimeout(tick,Math.min(250,left));
+    })();
+  });
+}
+
+/* ---------- Motor do ensaio ---------- */
+function stopVoice(){
+  session++;active=false;clearTimeout(timer);
+  if(ttsOK&&(synth.speaking||synth.pending||synth.paused))synth.cancel();
+}
+async function run(from){
+  stopVoice();
+  if(!ttsOK||!phrases.length)return;
+  const token=session;
+  active=true;done=false;paused=false;index=Math.max(0,Math.min(from,phrases.length-1));
+  keepAwake(true);render();
+  await sleep(60,token);
+  try{
+    for(let i=index;i<phrases.length;i++){
+      if(token!==session)return;
+      index=i;setStatus('Ouça a frase');render();
+      const reps=Number($('reps').value);
+      for(let r=0;r<reps;r++){
+        if(r>0&&!(await sleep(700,token)))return;
+        await say(phrases[i]);
+        if(token!==session)return;
+      }
+      if(!(await waitGap(gapFor(phrases[i]),token,i===phrases.length-1)))return;
+    }
+  }catch(e){
+    if(token===session){stopVoice();paused=true;render();setStatus('A voz falhou. Toque em Retomar.')}
+    return;
+  }
+  if(token!==session)return;
+  active=false;
+  if(recording){stopRecording();return}
+  keepAwake(false);done=true;index=0;render();setStatus('Concluído. Muito bem!');
+}
+function jump(i){
+  if(!phrases.length)return;
+  unlockSpeech();
+  index=Math.max(0,Math.min(i,phrases.length-1));
+  if(active||recording)run(index);else{done=false;render();setStatus(statusIdle())}
+}
+
+/* ---------- Tela ---------- */
+function setStatus(msg){
+  const pos=phrases.length?'Frase '+(index+1)+' de '+phrases.length+' · ':'';
+  $('status').textContent=pos+msg;
+}
+function statusIdle(){
+  if(!ttsOK)return 'Este navegador não tem leitura em voz alta. Use Chrome ou Safari.';
+  if(!phrases.length)return 'Escreva ou cole seu roteiro abaixo.';
+  return mode==='gravar'?'Pronto para gravar':'Pronto';
+}
+function render(){
+  const cur=phrases[index]||'Seu roteiro aparece aqui, uma frase por vez.';
+  $('cue').textContent=cur;
+  const nxt=phrases[index+1];
+  $('upnext').textContent=nxt?'Depois: '+nxt:'';
+  const ov=$('overlayCue');
+  ov.textContent=phrases[index]||'';
+  ov.hidden=!(mode==='gravar'&&$('screen').value==='top'&&phrases.length&&(recording||stream));
+  const play=$('play');
+  play.className='primary';
+  if(mode==='gravar'){
+    play.textContent=recording?'Parar gravação':'Gravar';
+    play.classList.add(recording?'is-stop':'is-rec');
+  }else{
+    play.textContent=active?'Pausar':paused?'Retomar':done?'Ensaiar de novo':'Começar ensaio';
+    if(active)play.classList.add('is-pause');
+  }
+  play.disabled=!ttsOK||!phrases.length;
+  $('repeat').disabled=!ttsOK||!phrases.length;
+  $('prev').disabled=!ttsOK||index<=0;
+  $('next').disabled=!ttsOK||index>=phrases.length-1;
+  $('app').classList.toggle('playing-now',active);
+  $('player').classList.toggle('recording',recording);
+  $('player').classList.toggle('recording-live',recording);
+  Array.from($('list').querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+}
+function buildList(){
+  const list=$('list');list.replaceChildren();
+  if(!phrases.length){const p=document.createElement('li');p.className='empty';p.textContent='As frases do seu roteiro aparecem aqui.';list.append(p);return}
+  phrases.forEach((s,i)=>{
+    const li=document.createElement('li');const b=document.createElement('button');b.type='button';
+    const n=document.createElement('span');n.textContent=(i+1)+'.';
+    const t=document.createElement('div');t.textContent=s;
+    b.append(n,t);b.disabled=!ttsOK;b.onclick=()=>jump(i);
+    li.append(b);list.append(li);
+  });
+}
+function updateStats(){
+  const w=countWords($('scriptText').value);
+  if(!phrases.length){$('stats').textContent='';return}
+  const secs=Math.round(w/2.4);
+  const t=secs<60?secs+' s':Math.floor(secs/60)+' min '+String(secs%60).padStart(2,'0')+' s';
+  $('stats').textContent=phrases.length+(phrases.length===1?' frase':' frases')+' · cerca de '+t+' de vídeo';
+}
+function build(keepPosition){
+  phrases=splitScript($('scriptText').value,$('short').value==='1');
+  index=keepPosition?Math.min(index,Math.max(0,phrases.length-1)):0;
+  buildList();updateStats();render();
+}
+
+/* ---------- Filtros de beleza (WebGL) ---------- */
+const FILTERS={
+  natural:{label:'Natural',smooth:0,bright:0,warm:0,sat:0,pink:0,lift:0,contrast:0},
+  suave:{label:'Pele suave',smooth:.9,bright:.03,warm:.01,sat:0,pink:.25,lift:.08,contrast:0},
+  luz:{label:'Luz suave',smooth:.65,bright:.07,warm:0,sat:-.06,pink:.1,lift:.22,contrast:-.06},
+  dourado:{label:'Dourado',smooth:.65,bright:.03,warm:.05,sat:.1,pink:0,lift:.08,contrast:.04},
+  pessego:{label:'Pêssego',smooth:.75,bright:.04,warm:.02,sat:.04,pink:1,lift:.1,contrast:0}
+};
+let filterKey=store.get('filter','suave');if(!FILTERS[filterKey])filterKey='suave';
+let intensity=Number(store.get('intensity','70'));if(!(intensity>=0&&intensity<=100))intensity=70;
+let gl=null,uni={},fxLoop=null,fxReady=false;
+const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS=[
+'precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 px;',
+'uniform float sm,br,wa,sa,pk,li,co;',
+'float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}',
+'float skin(vec3 c){float cb=-.168736*c.r-.331264*c.g+.5*c.b;float cr=.5*c.r-.418688*c.g-.081312*c.b;',
+' float a=smoothstep(-.24,-.17,cb)*(1.-smoothstep(-.01,.04,cb));',
+' float b=smoothstep(.01,.045,cr)*(1.-smoothstep(.18,.25,cr));',
+' return a*b*smoothstep(.1,.22,luma(c));}',
+'void main(){vec3 c=texture2D(t,v).rgb;vec3 s=c;float ws=1.;',
+' for(int i=0;i<8;i++){float an=float(i)*.7853982;vec2 d=vec2(cos(an),sin(an))*px;',
+'  for(int r=1;r<=2;r++){vec3 q=texture2D(t,v+d*float(r)).rgb;vec3 df=q-c;float w=exp(-dot(df,df)*45.)/float(r);s+=q*w;ws+=w;}}',
+' vec3 bl=s/ws;float k=skin(c);',
+' c=mix(c,bl,clamp(k*sm,0.,1.));',
+' c+=br;c=(c-.5)*(1.+co)+.5;',
+' c=mix(c,sqrt(max(c,0.)),li);',
+' c.r+=wa;c.b-=wa*.8;',
+' c+=pk*vec3(.045,-.005,.02)*(.35+.65*k);',
+' float l=luma(c);c=mix(vec3(l),c,1.+sa);',
+' gl_FragColor=vec4(clamp(c,0.,1.),1.);}'
+].join('\n');
+function initGL(){
+  if(fxReady)return true;
+  const cv=$('fx');
+  try{gl=cv.getContext('webgl',{premultipliedAlpha:false,antialias:false})||cv.getContext('experimental-webgl')}catch(e){gl=null}
+  if(!gl)return false;
+  const mk=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  try{
+    const pr=gl.createProgram();
+    gl.attachShader(pr,mk(gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));
+    gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');
+    gl.useProgram(pr);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    for(const n of ['t','px','sm','br','wa','sa','pk','li','co'])uni[n]=gl.getUniformLocation(pr,n);
+    gl.uniform1i(uni.t,0);
+    fxReady=true;return true;
+  }catch(e){gl=null;return false}
+}
+function filterOn(){return fxReady&&filterKey!=='natural'}
+function drawFx(){
+  const v=$('preview'),cv=$('fx');
+  if(filterOn()&&v.readyState>=2&&v.videoWidth){
+    const sc=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
+    const w=Math.round(v.videoWidth*sc/2)*2,h=Math.round(v.videoHeight*sc/2)*2;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v)}catch(e){}
+    const f=FILTERS[filterKey],k=intensity/100,r=Math.max(1.5,w/260);
+    gl.uniform2f(uni.px,r/w,r/h);
+    gl.uniform1f(uni.sm,f.smooth*k);gl.uniform1f(uni.br,f.bright*k);gl.uniform1f(uni.wa,f.warm*k);
+    gl.uniform1f(uni.sa,f.sat*k);gl.uniform1f(uni.pk,f.pink*k);gl.uniform1f(uni.li,f.lift*k);gl.uniform1f(uni.co,f.contrast*k);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  fxLoop=requestAnimationFrame(drawFx);
+}
+function startFx(){
+  initGL();
+  if(!fxReady){$('fxNote').textContent='Filtros indisponíveis neste aparelho';}
+  if(fxLoop===null)fxLoop=requestAnimationFrame(drawFx);
+  applyFxView();
+}
+function stopFx(){if(fxLoop!==null){cancelAnimationFrame(fxLoop);fxLoop=null}applyFxView()}
+function applyFxView(){
+  const on=!!stream&&filterOn();
+  $('fx').hidden=!on;$('cam').classList.toggle('fx-on',on);
+}
+function buildChips(){
+  const box=$('chips');box.replaceChildren();
+  for(const key of Object.keys(FILTERS)){
+    const b=document.createElement('button');b.type='button';b.textContent=FILTERS[key].label;
+    b.setAttribute('aria-pressed',String(key===filterKey));
+    b.onclick=()=>{if(recording)return;filterKey=key;store.set('filter',key);buildChips();applyFxView()};
+    b.disabled=recording;box.append(b);
+  }
+  $('intensity').disabled=filterKey==='natural';
+}
+
+/* ---------- Câmera e gravação ---------- */
+function camMsg(t){$('camMsg').textContent=t}
+async function ensureCamera(){
+  if(stream)return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    camMsg('Este navegador não grava vídeo. No iPhone use o Safari, no Android o Chrome.');return false;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user',width:{ideal:1080},height:{ideal:1920}},
+      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+    });
+    const v=$('preview');v.srcObject=stream;try{await v.play()}catch(e){}
+    $('camIdle').hidden=true;startFx();render();return true;
+  }catch(e){
+    let framed=false;try{framed=window.self!==window.top}catch(x){framed=true}
+    camMsg(framed
+      ?'Neste link de teste a câmera fica bloqueada. Para gravar, abra o RoteiroVox pelo seu site. Aqui você pode usar o modo Ensaiar.'
+      :e&&e.name==='NotAllowedError'
+      ?'A câmera foi bloqueada. Libere câmera e microfone nas configurações do navegador e toque de novo.'
+      :'Não consegui abrir a câmera aqui. A gravação funciona com o app aberto no seu site. Enquanto isso, use o modo Ensaiar.');
+    $('camIdle').hidden=false;return false;
+  }
+}
+function closeCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  stopFx();
+  $('preview').srcObject=null;$('camIdle').hidden=false;
+  camMsg('Coloque o fone, apoie o celular na altura dos olhos e ligue a câmera.');
+}
+function pickMime(){
+  const opts=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of opts){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}
+  return '';
+}
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+async function startRecording(){
+  unlockSpeech();
+  if(!phrases.length)return;
+  if(!(await ensureCamera()))return;
+  $('result').hidden=true;
+  recording=true;render();
+  const token=session;
+  const cd=$('countdown');cd.hidden=false;
+  for(const n of [3,2,1]){cd.textContent=n;setStatus('Prepare-se');await new Promise(r=>setTimeout(r,900));if(!recording){cd.hidden=true;return}}
+  cd.hidden=true;
+  const mime=pickMime();
+  let src=stream;
+  if(filterOn()&&$('fx').captureStream){
+    try{src=new MediaStream([...$('fx').captureStream(30).getVideoTracks(),...stream.getAudioTracks()])}catch(e){src=stream}
+  }
+  buildChips();
+  try{recorder=mime?new MediaRecorder(src,{mimeType:mime}):new MediaRecorder(src)}
+  catch(e){recording=false;render();setStatus('Este navegador não conseguiu gravar. Tente o Chrome ou o Safari atualizado.');return}
+  chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onstop=makeTake;
+  recorder.start(1000);
+  recStart=Date.now();$('recBadge').hidden=false;$('recTime').textContent='00:00';
+  recTick=setInterval(()=>{$('recTime').textContent=fmt(Date.now()-recStart)},500);
+  keepAwake(true);
+  run(index);
+}
+async function stopRecording(){
+  if(!recording)return;
+  stopVoice();
+  await new Promise(r=>setTimeout(r,600));
+  recording=false;clearInterval(recTick);$('recBadge').hidden=true;$('countdown').hidden=true;
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  keepAwake(false);index=0;buildChips();render();setStatus('Gravação encerrada');
+}
+function makeTake(){
+  if(!chunks.length){setStatus('Nada foi gravado. Tente de novo.');return}
+  const type=(recorder&&recorder.mimeType)||chunks[0].type||'video/webm';
+  const blob=new Blob(chunks,{type});
+  const ext=/mp4/.test(type)?'mp4':'webm';
+  const d=new Date();
+  const name='roteirovox-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'.'+ext;
+  if(takeUrl)URL.revokeObjectURL(takeUrl);
+  takeUrl=URL.createObjectURL(blob);
+  try{takeFile=new File([blob],name,{type})}catch(e){takeFile=null}
+  $('take').src=takeUrl;
+  const a=$('download');a.href=takeUrl;a.download=name;
+  $('share').hidden=!(takeFile&&navigator.canShare&&navigator.canShare({files:[takeFile]}));
+  $('takeInfo').textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB'+(ext==='webm'?' · formato WebM (alguns apps pedem MP4)':'');
+  $('result').hidden=false;
+  $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ---------- Tela acesa ---------- */
+async function keepAwake(on){
+  try{
+    if(on&&!wakeLock&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}
+    else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(active||recording))keepAwake(true)});
+
+/* ---------- Modos ---------- */
+function setMode(m){
+  if(m===mode)return;
+  if(recording)stopRecording();
+  stopVoice();paused=false;done=false;
+  mode=m;
+  $('modeEnsaio').setAttribute('aria-pressed',String(m==='ensaio'));
+  $('modeGravar').setAttribute('aria-pressed',String(m==='gravar'));
+  $('cam').hidden=m!=='gravar';$('fxbar').hidden=m!=='gravar';
+  if(m!=='gravar'){closeCamera();$('result').hidden=true}
+  render();setStatus(statusIdle());
+}
+
+/* ---------- Eventos ---------- */
+$('modeEnsaio').onclick=()=>setMode('ensaio');
+$('modeGravar').onclick=()=>setMode('gravar');
+$('camOn').onclick=()=>{unlockSpeech();ensureCamera()};
+$('play').onclick=()=>{
+  unlockSpeech();
+  if(mode==='gravar'){recording?stopRecording():startRecording();return}
+  if(active){stopVoice();paused=true;render();setStatus('Pausado');return}
+  run(done?0:index);
+};
+$('repeat').onclick=()=>jump(index);
+$('prev').onclick=()=>jump(index-1);
+$('next').onclick=()=>jump(index+1);
+$('retake').onclick=()=>{$('result').hidden=true;index=0;startRecording()};
+$('share').onclick=async()=>{try{await navigator.share({files:[takeFile],title:'Meu vídeo RoteiroVox'})}catch(e){}};
+$('testVoice').onclick=()=>{unlockSpeech();if(active||recording)return;stopVoice();setTimeout(()=>{say('Oi! Eu vou ler o seu roteiro, uma frase por vez.').catch(()=>{})},60)};
+$('sample').onclick=()=>{$('scriptText').value=SAMPLE;store.set('script',SAMPLE);stopVoice();paused=false;done=false;build(false);setStatus(statusIdle())};
+let clearArmed=null;
+$('clear').onclick=()=>{
+  const b=$('clear');
+  if(!clearArmed){b.textContent='Toque de novo para apagar';clearArmed=setTimeout(()=>{b.textContent='Apagar roteiro';clearArmed=null},3000);return}
+  clearTimeout(clearArmed);clearArmed=null;b.textContent='Apagar roteiro';
+  $('scriptText').value='';store.set('script','');stopVoice();build(false);setStatus(statusIdle());$('scriptText').focus();
+};
+let editTimer=null;
+$('scriptText').addEventListener('input',()=>{
+  clearTimeout(editTimer);
+  editTimer=setTimeout(()=>{
+    store.set('script',$('scriptText').value);
+    if(active&&!recording){stopVoice();paused=true}
+    build(true);
+    setStatus(paused?'Roteiro alterado · toque em Retomar':statusIdle());
+  },350);
+});
+for(const key of ['rate','gap','reps','short','screen']){
+  const sel=$(key);const v=store.get(key,null);
+  if(v!==null&&Array.from(sel.options).some(o=>o.value===v))sel.value=v;
+  sel.addEventListener('change',()=>{store.set(key,sel.value);if(key==='short'){stopVoice();build(true);setStatus(statusIdle())}render()});
+}
+$('voice').addEventListener('change',()=>store.set('voice',$('voice').value));
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'))return;
+  if(e.key===' '){e.preventDefault();$('play').click()}
+  else if(e.key==='ArrowRight'){e.preventDefault();$('next').click()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click()}
+  else if(e.key==='r'||e.key==='R'){$('repeat').click()}
+});
+window.addEventListener('pagehide',()=>{stopVoice();if(recording)stopRecording()});
+
+/* ---------- Início ---------- */
+$('intensity').value=intensity;$('intensityOut').textContent=intensity;
+$('intensity').addEventListener('input',()=>{intensity=Number($('intensity').value);$('intensityOut').textContent=intensity;store.set('intensity',String(intensity))});
+buildChips();
+refreshVoices();
+if(ttsOK&&synth.addEventListener)synth.addEventListener('voiceschanged',refreshVoices);
+const saved=store.get('script',null);
+$('scriptText').value=saved===null?SAMPLE:saved;
+build(false);
+setStatus(statusIdle());
+})();
+</script>
+</body>
+</html>
