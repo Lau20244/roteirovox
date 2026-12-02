@@ -272,6 +272,24 @@ const $=id=>document.getElementById(id);
 const synth=window.speechSynthesis;
 const ttsOK=!!synth&&typeof SpeechSynthesisUtterance==='function';
 const PREFIX='roteiroVox.';
+/* Voz de IA (OpenAI via Supabase) */
+const TTS_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/tts';
+const TTS_KEY='';
+const AI_OK=TTS_URL.startsWith('https://');
+const AI_VOICES=[['ai:nova','Nova · feminina, clara'],['ai:coral','Coral · feminina, calorosa'],['ai:shimmer','Shimmer · feminina, suave'],['ai:onyx','Onyx · masculina, grave'],['ai:ash','Ash · masculina, leve']];
+const aiCache=new Map();
+const player=new Audio();player.preload='auto';
+let playerUnlocked=false,sayResolve=null;
+function aiFetch(text,voice){
+  const key=voice+'|'+text;
+  if(aiCache.has(key))return aiCache.get(key);
+  const pr=fetch(TTS_URL,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},TTS_KEY?{'Authorization':'Bearer '+TTS_KEY,'apikey':TTS_KEY}:{}),body:JSON.stringify({text,voice:voice.slice(3)})})
+    .then(r=>{if(!r.ok)throw new Error('tts '+r.status);return r.blob()})
+    .then(b=>URL.createObjectURL(b));
+  pr.catch(()=>aiCache.delete(key));
+  aiCache.set(key,pr);return pr;
+}
+function isAI(){return AI_OK&&$('voice').value.startsWith('ai:')}
 const store={
   get(k,d){try{const v=localStorage.getItem(PREFIX+k);if(v!==null)return v;const old=localStorage.getItem('falaKellen.'+(k==='script'?'roteiro':k));return old===null?d:old}catch(e){return d}},
   set(k,v){try{localStorage.setItem(PREFIX+k,v)}catch(e){}}
@@ -315,20 +333,43 @@ function gapFor(phrase){
 function ptVoices(){return ttsOK?synth.getVoices().filter(v=>/^pt([-_]|$)/i.test(v.lang)):[]}
 function voiceScore(v){let s=0;if(/^pt[-_]br$/i.test(v.lang))s+=10;if(/natural|neural|premium|enhanced|aprimorad|google|online/i.test(v.name))s+=5;return s}
 function chosenVoice(){
-  const vs=ptVoices();const sel=$('voice').value;
+  const vs=ptVoices();const sel=$('voice').value.startsWith('ai:')?'':$('voice').value;
   return vs.find(v=>v.voiceURI===sel)||vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null;
 }
 function refreshVoices(){
   const sel=$('voice');const want=store.get('voice',sel.value);
-  sel.replaceChildren(new Option('Melhor voz disponível',''));
-  for(const v of ptVoices())sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));
-  if(Array.from(sel.options).some(o=>o.value===want))sel.value=want;
+  sel.replaceChildren();
+  if(AI_OK){const g=document.createElement('optgroup');g.label='Vozes naturais (IA)';for(const [v,n] of AI_VOICES)g.append(new Option(n,v));sel.append(g)}
+  const g2=document.createElement('optgroup');g2.label='Vozes do aparelho';g2.append(new Option('Melhor voz do aparelho',''));
+  for(const v of ptVoices())g2.append(new Option(v.name+' · '+v.lang,v.voiceURI));
+  sel.append(g2);
+  const pick=(!store.get('voice',null)&&AI_OK)?'ai:nova':want;
+  if(Array.from(sel.options).some(o=>o.value===pick))sel.value=pick;
 }
 function unlockSpeech(){
+  if(!playerUnlocked){playerUnlocked=true;try{player.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABgAAAykAWlpaWlpaWlpaWlpaWlpaWnt7e3t7e3t7e3t7e3t7e3t7nJycnJycnJycnJycnJycnL29vb29vb29vb29vb29vb293t7e3t7e3t7e3t7e3t7e3t7/////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCowAAAAAAAAMpso+sIAAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';player.play().then(()=>player.pause()).catch(()=>{})}catch(e){}}
   if(!ttsOK||unlocked)return;
   const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u);unlocked=true;
 }
+function sayAI(text){
+  return aiFetch(text,$('voice').value).then(url=>new Promise((resolve,reject)=>{
+    sayResolve=resolve;
+    player.onended=()=>{sayResolve=null;resolve()};
+    player.onerror=()=>{sayResolve=null;reject(new Error('audio'))};
+    player.src=url;player.playbackRate=Number($('rate').value)/0.8;
+    try{player.preservesPitch=true}catch(e){}
+    player.play().catch(err=>{sayResolve=null;reject(err)});
+  }));
+}
+let aiFailed=false;
 function say(text){
+  if(isAI()&&!aiFailed){
+    return sayAI(text).catch(e=>{aiFailed=true;setStatus('Voz de IA indisponível agora · usando a voz do aparelho');return sayDevice(text)});
+  }
+  return sayDevice(text);
+}
+function prefetch(i){if(isAI()&&!aiFailed&&phrases[i])aiFetch(phrases[i],$('voice').value).catch(()=>{})}
+function sayDevice(text){
   return new Promise((resolve,reject)=>{
     const u=new SpeechSynthesisUtterance(text);
     const v=chosenVoice();u.lang=v?v.lang:'pt-BR';if(v)u.voice=v;
@@ -355,6 +396,7 @@ function waitGap(seconds,token,isLast){
 /* ---------- Motor do ensaio ---------- */
 function stopVoice(){
   session++;active=false;clearTimeout(timer);
+  try{player.pause()}catch(e){}if(sayResolve){const r=sayResolve;sayResolve=null;r()}
   if(ttsOK&&(synth.speaking||synth.pending||synth.paused))synth.cancel();
 }
 async function run(from){
@@ -368,7 +410,7 @@ async function run(from){
     for(let i=index;i<phrases.length;i++){
       if(token!==session)return;
       const silent=recording&&$('voicerec').value==='off';
-      index=i;setStatus(silent?'Leia a frase':'Ouça a frase');render();
+      index=i;setStatus(silent?'Leia a frase':'Ouça a frase');render();prefetch(i);prefetch(i+1);prefetch(i+2);
       const reps=Number($('reps').value);
       for(let r=0;r<reps;r++){
         if(r>0&&!(await sleep(700,token)))return;
@@ -699,7 +741,7 @@ for(const key of ['rate','gap','reps','short','screen','voicerec']){
   if(v!==null&&Array.from(sel.options).some(o=>o.value===v))sel.value=v;
   sel.addEventListener('change',()=>{store.set(key,sel.value);if(key==='short'){stopVoice();build(true);setStatus(statusIdle())}render()});
 }
-$('voice').addEventListener('change',()=>store.set('voice',$('voice').value));
+$('voice').addEventListener('change',()=>{store.set('voice',$('voice').value);aiFailed=false});
 document.addEventListener('keydown',e=>{
   const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'))return;
   if(e.key===' '){e.preventDefault();$('play').click()}
