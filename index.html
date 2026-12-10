@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ensaie e grave seus vídeos com o roteiro sendo soprado no fone, frase por frase.">
-<style>[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}.gen-alt{margin-top:18px;border:1px solid var(--line,#333);border-radius:14px;padding:10px 14px}.gen-alt summary{cursor:pointer;font-weight:700;color:var(--muted,#aaa)}#genOutTxt{width:100%;margin-top:8px}
+</style>
 <title>RoteiroVox</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -405,7 +406,18 @@ if(parte==='voz'){
         </label>
       </div>
 
-      <p class="gen-step"><b>2</b>Gere o roteiro</p>
+      <p class="gen-step"><b>2</b>Crie o roteiro</p>
+      <div class="gen-actions">
+        <button id="genIA" type="button" class="btn-main">Criar meu roteiro</button>
+      </div>
+      <p id="genIAMsg" class="gen-ok" role="status" hidden></p>
+      <div id="genOut" hidden>
+        <p class="small gen-note">As falas já foram para o seu roteiro. Aqui embaixo ficam a headline, os ganchos e a legenda para você usar quando postar.</p>
+        <textarea id="genOutTxt" rows="10" readonly></textarea>
+        <div class="gen-actions"><button id="genOutCopy" type="button" class="ghost">Copiar tudo</button><button id="genAgain" type="button" class="ghost">Criar outra versão</button></div>
+      </div>
+      <details class="gen-alt"><summary>Prefere usar o seu próprio Claude ou ChatGPT?</summary>
+      <p class="gen-step"><b>a</b>Copie o pedido</p>
       <p class="small gen-note">O pedido completo é copiado. No Claude ou no ChatGPT, é só colar e enviar.</p>
       <div class="gen-actions">
         <button id="genClaude" type="button" class="btn-main">Copiar pedido e abrir o Claude</button>
@@ -414,13 +426,14 @@ if(parte==='voz'){
       </div>
       <p id="genMsg" class="gen-ok" role="status" hidden></p>
 
-      <p class="gen-step"><b>3</b>Cole aqui a resposta inteira da IA</p>
+      <p class="gen-step"><b>b</b>Cole aqui a resposta inteira da IA</p>
       <textarea id="genBack" rows="6" placeholder="Cole aqui tudo o que a IA respondeu. O app separa as falas sozinho."></textarea>
       <div class="gen-actions">
         <button id="genUse" type="button" class="btn-main">Usar as falas no RoteiroVox</button>
       </div>
       <p id="genUseMsg" class="gen-ok" role="status" hidden></p>
       <p class="small gen-note">A headline, os ganchos extras e a legenda continuam na conversa da IA para você copiar quando postar.</p>
+      </details>
     </div>
   </section>
 
@@ -1145,6 +1158,31 @@ async function go(url){
 $('genClaude').onclick=()=>go('https://claude.ai/new');
 $('genGpt').onclick=()=>go('https://chatgpt.com/');
 $('genCopy').onclick=()=>go(null);
+/* ---------- Criar o roteiro dentro do app (porta motor-ia, conta no limite do mês) ---------- */
+function falasDe(raw){let t=raw.replace(/\r/g,'');const m=t.match(/=+\s*FALAS\s*=+([\s\S]*?)(=+\s*FIM\s*=+|$)/i);if(m)t=m[1];
+  return {found:!!m,text:t.split('\n').map(l=>l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').replace(/^["“”]|["“”]$/g,'').trim()).filter(l=>l&&!/^=+/.test(l)).join('\n')}}
+const MOTOR_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/motor-ia',MOTOR_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
+async function criarRoteiro(){
+  if(!val('gTema','')){msg('genIAMsg','Preencha pelo menos o tema do vídeo.',false);$('gTema').focus();return}
+  const b=$('genIA'),b2=$('genAgain');b.disabled=true;if(b2)b2.disabled=true;b.textContent='Criando seu roteiro…';msg('genIAMsg','Isso leva uns 10 a 20 segundos.',true);
+  try{
+    const t=window.roteiroVoxToken?await window.roteiroVoxToken():null;
+    if(!t){msg('genIAMsg','Sua sessão expirou. Saia e entre de novo.',false);return}
+    const r=await fetch(MOTOR_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:MOTOR_KEY},body:JSON.stringify({acao:'texto',prompt:buildPrompt()})});
+    let d={};try{d=await r.json()}catch(_){}
+    if(r.status===429){msg('genIAMsg','Você usou os '+(d.limite||'')+' usos de IA do seu plano neste mês. No dia 1º libera de novo.',false);return}
+    if(r.status===403){msg('genIAMsg','Sua assinatura não está ativa.',false);return}
+    if(!r.ok||!d.texto){msg('genIAMsg','A IA não respondeu agora. Tente de novo em instantes.',false);return}
+    const f=falasDe(d.texto);const s=$('scriptText');s.value=f.text;s.dispatchEvent(new Event('input',{bubbles:true}));
+    $('genOutTxt').value=d.texto.replace(/=+\s*FALAS\s*=+[\s\S]*?(=+\s*FIM\s*=+|$)/i,'').trim();$('genOut').hidden=false;
+    msg('genIAMsg',f.found?'Pronto! Seu roteiro está criado. Confira em "Seu roteiro" logo abaixo.':'Roteiro criado. Confira as falas em "Seu roteiro" e apague o que não for fala.',f.found);
+    $('genIAMsg').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(_){msg('genIAMsg','Sem conexão. Confira a internet e tente de novo.',false)}
+  finally{b.disabled=false;if(b2)b2.disabled=false;b.textContent='Criar meu roteiro'}
+}
+$('genIA').onclick=criarRoteiro;
+$('genAgain').onclick=criarRoteiro;
+$('genOutCopy').onclick=async()=>{const ok=await copy($('genOutTxt').value);msg('genIAMsg',ok?'Copiado.':'Não consegui copiar. Selecione o texto e copie.',ok)};
 
 /* ---------- Trazer as falas de volta ---------- */
 function extract(raw){
