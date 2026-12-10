@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#241d29">
+<meta name="theme-color" content="#0b090d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RoteiroVox">
@@ -149,13 +149,137 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
   .controls #play{grid-column:1/-1}
   .controls button{min-height:54px;font-size:.95rem}
 }
+
+/* ================= VISUAL CINEMATOGRÁFICO ================= */
+:root{
+  --paper:#0b090d;--card:#16121a;--line:#33292f;--text:#f6ede2;--muted:#b3a297;
+  --sage:#141119;--sage-line:#33292f;--focus:#ffb877;
+  --glow:#ffb877;--ember:#e07a3f;--gold:#f4c27a;
+  color-scheme:dark;
+}
+html,body{background:var(--paper)}
+body{color:var(--text);
+  background:
+    radial-gradient(1100px 620px at 85% -10%,#5a2f2266,transparent 60%),
+    radial-gradient(900px 600px at -10% 30%,#3b1f3a55,transparent 60%),
+    radial-gradient(800px 500px at 50% 110%,#7a3c1f33,transparent 60%),
+    var(--paper);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:39;background:radial-gradient(ellipse at center,transparent 55%,#000000b0 100%)}
+
+.brand{color:#e9d9c9}
+.monogram{background:linear-gradient(135deg,#2a1f2b,#0f0b11);color:var(--gold);box-shadow:0 0 0 1px #4a3a3a,0 0 24px #ffb87733}
+
+.mast{padding:clamp(34px,7vw,72px) clamp(22px,5vw,48px);border:1px solid #3f2c2a;
+  background:
+    radial-gradient(ellipse at 78% -10%,#ff9b5a55,transparent 55%),
+    radial-gradient(ellipse at 20% 120%,#7a2f4a55,transparent 60%),
+    linear-gradient(160deg,#120d13 10%,#221519 55%,#3a2018);
+  box-shadow:0 30px 80px -30px #000,inset 0 1px 0 #ffffff10}
+.mast::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,#ffd9a81f 45%,transparent 60%);transform:translateX(-100%)}
+@media (prefers-reduced-motion:no-preference){.mast::before{animation:sweep 7s ease-in-out infinite}}
+@keyframes sweep{0%,35%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+.mast h1{background:linear-gradient(180deg,#fff6e6 20%,#f4c27a 70%,#d9863f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 10px 40px #ff9b5a33}
+.mast h1 em{color:transparent}
+.intro{color:#f2dccb;font-size:1.08rem;letter-spacing:.01em}
+.disc{right:-150px;opacity:.5}
+@media (max-width:560px){.disc{right:-190px;opacity:.4}}
+.mast .tag{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 12px;border-radius:99px;border:1px solid #ffb87755;background:#ffb87714;color:var(--gold);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.mast .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff5a3c;box-shadow:0 0 10px #ff5a3c}
+
+.player{background:linear-gradient(180deg,#141017,#0f0c12);border:1px solid #2f2429;border-top:0;box-shadow:0 30px 70px -40px #000}
+.cue{color:#fff4e6;text-shadow:0 0 30px #ffb87733}
+.status{color:var(--glow)}
+
+section{background:linear-gradient(180deg,#19141d,#120f15);border-color:var(--line);box-shadow:0 20px 60px -35px #000,inset 0 1px 0 #ffffff0a}
+h2{color:#fbe9d3}
+.rhythm{background:linear-gradient(180deg,#19141d,#120f15)}
+.rhythm p{color:var(--muted)}
+
+textarea,.settings select,.gen .settings input,.gen .settings select{background:#0e0b11;color:var(--text);border-color:#43363d}
+textarea:focus,.settings select:focus,.gen input:focus{border-color:var(--glow);box-shadow:0 0 0 3px #ffb87726}
+.voice-row .ghost{background:#0e0b11;border-color:#43363d}
+.ghost{border-color:#43363d;color:#f1e3d4}
+.ghost:hover{border-color:var(--glow);color:#fff}
+
+.primary,.controls .primary,.gen-actions .btn-main,.gate-box button{background:linear-gradient(135deg,#ffd29a,#ff9b5a 55%,#e0703a);color:#2a160c;border-color:transparent;box-shadow:0 10px 30px -8px #ff8a4a88}
+.primary:hover,.gen-actions .btn-main:hover,.gate-box button:hover{filter:brightness(1.08)}
+
+.list button{border-bottom-color:#2c2328}
+.list button[aria-current="true"]{background:#2a1d1c;box-shadow:inset 4px 0 0 var(--glow)}
+
+/* ---------- Criar roteiro ---------- */
+.src-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.src-choice button{position:relative;overflow:hidden;min-height:110px;padding:18px 18px 18px 74px;border-radius:20px;border:1px solid #3a2e34;background:linear-gradient(160deg,#1d171f,#120f15);color:var(--text);font-weight:800;font-size:1.12rem;text-align:left;cursor:pointer;display:grid;align-content:center;gap:4px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.src-choice button span{font-weight:400;font-size:.9rem;color:var(--muted)}
+.src-choice button::before{content:"";position:absolute;left:18px;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:14px;background:#ffb8771a;box-shadow:inset 0 0 0 1px #ffb87744}
+.src-choice button::after{content:"";position:absolute;left:29px;top:50%;width:20px;height:20px;margin-top:-10px;background:var(--gold);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#srcGen{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z'/%3E%3Cpath d='M19 15l.9 2.4 2.1.6-2.1.6L19 21l-.9-2.4L16 18l2.1-.6z'/%3E%3C/svg%3E")}
+#srcOwn{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h10l4 4v14H5z' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M8 11h8M8 15h8M8 19h5' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+#srcGen{border-color:#ff9b5a66;background:linear-gradient(150deg,#3a1f18,#1a1218 60%);box-shadow:0 18px 50px -25px #ff8a4a88}
+#srcGen .badge{position:absolute;top:12px;right:12px;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#ffd29a,#ff9b5a);color:#2a160c;font-size:.68rem;font-weight:800;letter-spacing:.12em}
+.src-choice button:hover{transform:translateY(-2px);border-color:var(--glow)}
+.src-choice button[aria-pressed="true"]{border-color:var(--glow);box-shadow:0 0 0 2px #ffb87755,0 20px 60px -20px #ff8a4aaa}
+@media (prefers-reduced-motion:no-preference){#srcGen::before{animation:pulse 2.6s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 1px #ffb877aa,0 0 22px #ff9b5a66}}
+
+.gen{margin-top:20px;display:grid;gap:16px}
+.gen .settings label{display:grid;gap:6px;font-weight:600;min-width:0}
+.gen .settings input,.gen .settings select{width:100%;min-height:52px;padding:8px 14px;border:1px solid #43363d;border-radius:12px}
+.gen .wide{grid-column:1/-1}
+.gen-actions{display:flex;flex-wrap:wrap;gap:10px}
+.gen-actions .btn-main{min-height:54px;padding:10px 20px;border-radius:14px;font-weight:800;cursor:pointer}
+.gen-step{margin:6px 0 0;display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:#fbe9d3}
+.gen-step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ffd29a,#ff9b5a);color:#2a160c;font-size:.9rem}
+.gen-note{margin:0}
+.gen-ok{margin:0;color:#9fd88a;font-weight:600}
+.gen-warn{margin:0;color:#ff9b7a;font-weight:600}
+#genBack{min-height:150px}
+
+/* ---------- Acesso ---------- */
+.gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(700px 420px at 50% 20%,#ff9b5a33,transparent 70%),radial-gradient(600px 400px at 50% 100%,#7a2f4a44,transparent 70%),#08060a}
+.gate[hidden]{display:none}
+.gate-box{width:min(420px,100%);background:linear-gradient(180deg,#1b151e,#110d14);border:1px solid #3a2e34;border-radius:24px;padding:30px;display:grid;gap:14px;box-shadow:0 40px 100px -30px #000,0 0 60px -20px #ff9b5a55}
+.gate-box h2{margin:0;font:normal 3rem/1 var(--display);letter-spacing:-.06em;background:linear-gradient(180deg,#fff6e6 20%,#f4c27a 70%,#d9863f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-box h2 em{color:transparent}
+.gate-box input{width:100%;min-height:54px;padding:10px 14px;border:1px solid #43363d;border-radius:12px;background:#0e0b11;color:var(--text);font-size:1.1rem;letter-spacing:.08em}
+.gate-box button{min-height:54px;border-radius:14px;font-weight:800;font-size:1.05rem;cursor:pointer}
+.gate-err{margin:0;color:#ff9b7a;font-weight:600}
+.gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#0e0b11;border:1px solid #33292f}
+.gate-tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;box-shadow:none}
+.gate-tabs button[aria-pressed="true"]{background:#2a1f22;color:#fff3e4;box-shadow:inset 0 0 0 1px #ffb87755}
+.gate-box .gate-link{min-height:36px;background:none;border:0;box-shadow:none;color:var(--gold);font-weight:600;text-decoration:underline;padding:0}
+.gate-box [hidden]{display:none}
+.logout{margin:18px auto 0;display:block}
 </style>
 </head>
 <body>
+<div id="gate" class="gate" hidden>
+  <form id="gateForm" class="gate-box" novalidate>
+    <h2>Roteiro<em>Vox</em></h2>
+    <div class="gate-tabs" role="group" aria-label="Acesso">
+      <button id="tabLogin" type="button" aria-pressed="true">Entrar</button>
+      <button id="tabFirst" type="button" aria-pressed="false">Primeiro acesso</button>
+    </div>
+    <p id="gateHelp" class="small">Entre com o e-mail da compra e a sua senha.</p>
+    <label for="gateEmail" class="small">E-mail da compra</label>
+    <input id="gateEmail" type="email" autocomplete="email" inputmode="email" required>
+    <label for="gatePass" id="gatePassLabel" class="small">Senha</label>
+    <input id="gatePass" type="password" autocomplete="current-password" minlength="6" required>
+    <button id="gateBtn" type="submit">Entrar</button>
+    <button id="gateForgot" type="button" class="gate-link">Esqueci minha senha</button>
+    <p id="gateErr" class="gate-err" role="alert" hidden></p>
+    <p id="gateOk" class="gen-ok" role="status" hidden></p>
+  </form>
+</div>
+
 
 <main id="app">
   <header class="brand"><span class="monogram" aria-hidden="true">Ka</span><span>por Kellen Aquino</span></header>
-  <div class="mast"><div class="disc" aria-hidden="true"></div><h1>Roteiro<em>Vox</em></h1><p class="intro">Seu roteiro no fone. Sua voz na câmera.</p></div>
+  <div class="mast"><div class="disc" aria-hidden="true"></div><p class="tag">Estúdio de gravação</p><h1>Roteiro<em>Vox</em></h1><p class="intro">Seu roteiro no fone. Sua voz na câmera.</p></div>
 
   <section class="player" id="player" aria-label="Estúdio">
     <div class="mode-title"><strong>Só voz</strong><span>Ouça o roteiro no fone e grave com a câmera que você quiser.</span></div>
@@ -204,6 +328,72 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
         <button id="retake" type="button" class="btn">Gravar de novo</button>
       </div>
       <p id="takeInfo" class="small"></p>
+    </div>
+  </section>
+
+  <section class="source" aria-labelledby="srcTitle">
+    <h2 id="srcTitle">De onde vem o seu roteiro?</h2>
+    <div class="src-choice" role="group" aria-label="Origem do roteiro">
+      <button id="srcGen" type="button" aria-pressed="false"><i class="badge">NOVO</i>Criar roteiro com IA<span>Gancho, headline e roteiro que convertem, feitos para o seu nicho.</span></button>
+      <button id="srcOwn" type="button" aria-pressed="false">Já tenho meu roteiro<span>Cole o seu texto e comece a gravar.</span></button>
+    </div>
+
+    <div id="gen" class="gen" hidden>
+      <p class="gen-step"><b>1</b>Conte sobre o vídeo</p>
+      <div class="settings">
+        <label for="gNicho">Seu nicho
+          <select id="gNicho">
+            <option>Dentista</option><option>Psicóloga</option><option>Nutricionista</option><option>Médico(a)</option>
+            <option>Fisioterapeuta</option><option>Esteticista</option><option>Advogado(a)</option><option>Contador(a)</option>
+            <option>Personal trainer</option><option>Corretor(a) de imóveis</option><option>Mentor(a) / coach</option><option>Professor(a)</option>
+            <option value="outro">Outro</option>
+          </select>
+        </label>
+        <label for="gNichoOutro" id="gNichoOutroWrap" hidden>Qual é o seu nicho?
+          <input id="gNichoOutro" type="text" placeholder="Ex.: fonoaudióloga">
+        </label>
+        <label for="gObj">Objetivo do vídeo
+          <select id="gObj">
+            <option value="vender" selected>Vender (levar a pessoa a agir)</option>
+            <option value="atrair">Atrair seguidores</option>
+            <option value="ensinar">Ensinar um passo a passo</option>
+          </select>
+        </label>
+        <label for="gTom">Tom
+          <select id="gTom">
+            <option>acolhedor e direto</option><option>firme e objetivo</option><option>leve e bem-humorado</option><option>didático e técnico</option>
+          </select>
+        </label>
+        <label for="gPublico" class="wide">Para quem é o vídeo
+          <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
+        </label>
+        <label for="gVende" class="wide">O que você vende
+          <input id="gVende" type="text" placeholder="Ex.: clareamento a laser no consultório">
+        </label>
+        <label for="gTema" class="wide">Tema do vídeo
+          <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
+        </label>
+        <label for="gPalavra" id="gPalavraWrap">Palavra para comentar
+          <input id="gPalavra" type="text" placeholder="Ex.: SORRISO">
+        </label>
+      </div>
+
+      <p class="gen-step"><b>2</b>Gere o roteiro</p>
+      <p class="small gen-note">O pedido completo é copiado. No Claude ou no ChatGPT, é só colar e enviar.</p>
+      <div class="gen-actions">
+        <button id="genClaude" type="button" class="btn-main">Copiar pedido e abrir o Claude</button>
+        <button id="genGpt" type="button" class="ghost">Abrir no ChatGPT</button>
+        <button id="genCopy" type="button" class="ghost">Só copiar</button>
+      </div>
+      <p id="genMsg" class="gen-ok" role="status" hidden></p>
+
+      <p class="gen-step"><b>3</b>Cole aqui a resposta inteira da IA</p>
+      <textarea id="genBack" rows="6" placeholder="Cole aqui tudo o que a IA respondeu. O app separa as falas sozinho."></textarea>
+      <div class="gen-actions">
+        <button id="genUse" type="button" class="btn-main">Usar as falas no RoteiroVox</button>
+      </div>
+      <p id="genUseMsg" class="gen-ok" role="status" hidden></p>
+      <p class="small gen-note">A headline, os ganchos extras e a legenda continuam na conversa da IA para você copiar quando postar.</p>
     </div>
   </section>
 
@@ -263,6 +453,7 @@ textarea{width:100%;min-height:180px;padding:14px;border:1px solid #aa9e92;borde
       <li>No iPhone, use o Safari. No Android, use o Chrome.</li>
     </ul>
   </section>
+  <button type="button" class="ghost logout" onclick="roteiroVoxSair()">Sair da conta</button>
 </main>
 
 <script>
@@ -763,5 +954,187 @@ build(false);
 setStatus(statusIdle());
 })();
 </script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='roteiroVox.';
+const st={get(k,d){try{const v=localStorage.getItem(KEY+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+
+/* ---------- Login de cada comprador (Supabase Auth + lista de compradores da Kiwify) ---------- */
+const SB='https://gbhufykacmacvkhcsqxu.supabase.co';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
+let gateMode='login',recoveryToken=null;
+function gErr(t){$('gateOk').hidden=true;const e=$('gateErr');e.textContent=t;e.hidden=!t}
+function gOk(t){$('gateErr').hidden=true;const e=$('gateOk');e.textContent=t;e.hidden=!t}
+function setGateMode(m){
+  gateMode=m;gErr('');gOk('');
+  $('tabLogin').setAttribute('aria-pressed',m==='login');$('tabFirst').setAttribute('aria-pressed',m==='first');
+  const first=m==='first',reset=m==='reset';
+  $('gateHelp').textContent=reset?'Crie a sua nova senha.':first?'Use o mesmo e-mail da compra e crie a sua senha (mínimo 6 caracteres).':'Entre com o e-mail da compra e a sua senha.';
+  $('gatePassLabel').textContent=first||reset?'Crie uma senha':'Senha';
+  $('gatePass').autocomplete=first||reset?'new-password':'current-password';
+  $('gateBtn').textContent=reset?'Salvar nova senha':first?'Criar minha senha':'Entrar';
+  $('gateEmail').hidden=reset;$('gateEmail').previousElementSibling.hidden=reset;
+  $('gateForgot').hidden=m!=='login';
+  document.querySelector('.gate-tabs').hidden=reset;
+}
+$('tabLogin').onclick=()=>setGateMode('login');
+$('tabFirst').onclick=()=>setGateMode('first');
+async function api(path,opt={},token){
+  const r=await fetch(SB+path,{...opt,headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+(token||ANON),...(opt.headers||{})}});
+  let d=null;try{d=await r.json()}catch(e){}
+  return {ok:r.ok,status:r.status,data:d};
+}
+function saveSession(d){st.set('sessao',JSON.stringify({a:d.access_token,r:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,email:(d.user&&d.user.email)||''}))}
+function getSession(){try{return JSON.parse(st.get('sessao','null'))}catch(e){return null}}
+async function validToken(){
+  const s=getSession();if(!s)return null;
+  if(Date.now()<s.exp-60000)return s.a;
+  const r=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.r})});
+  if(!r.ok)return null;saveSession(r.data);return r.data.access_token;
+}
+async function isBuyer(token){
+  const r=await api('/rest/v1/compradores?select=ativo',{},token);
+  return r.ok&&Array.isArray(r.data)&&r.data.some(x=>x.ativo);
+}
+function openApp(){$('gate').hidden=true}
+function lockApp(){$('gate').hidden=false;setTimeout(()=>$('gateEmail').focus(),50)}
+function friendly(d){const m=((d&&(d.error_description||d.msg||d.message))||'').toLowerCase();
+  if(m.includes('invalid login'))return 'E-mail ou senha incorretos.';
+  if(m.includes('already registered')||m.includes('already been registered'))return 'Este e-mail já tem senha. Use a aba Entrar.';
+  if(m.includes('password'))return 'A senha precisa ter pelo menos 6 caracteres.';
+  if(m.includes('confirm'))return 'Confirme o seu e-mail pelo link que enviamos e depois entre.';
+  return 'Não foi possível entrar agora. Tente de novo.'}
+$('gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();gErr('');
+  const email=$('gateEmail').value.trim().toLowerCase(),pass=$('gatePass').value;
+  if(gateMode!=='reset'&&!/^\S+@\S+\.\S+$/.test(email))return gErr('Digite o e-mail da compra.');
+  if(pass.length<6)return gErr('A senha precisa ter pelo menos 6 caracteres.');
+  $('gateBtn').disabled=true;
+  try{
+    if(gateMode==='reset'){
+      const r=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pass})},recoveryToken);
+      if(!r.ok)return gErr('Link expirado. Peça um novo em "Esqueci minha senha".');
+      history.replaceState(null,'',location.pathname);setGateMode('login');return gOk('Senha alterada. Agora entre com o seu e-mail e a nova senha.');
+    }
+    let r;
+    if(gateMode==='first'){
+      r=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pass})});
+      if(r.ok&&!r.data.access_token)return gOk('Enviamos um link para o seu e-mail. Clique nele e depois entre aqui.');
+    }else{
+      r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pass})});
+    }
+    if(!r.ok)return gErr(friendly(r.data));
+    saveSession(r.data);
+    if(await isBuyer(r.data.access_token))openApp();
+    else{st.set('sessao','');gErr('Não encontramos uma compra ativa com este e-mail. Use o mesmo e-mail da compra na Kiwify.')}
+  }catch(err){gErr('Sem conexão. Confira a internet e tente de novo.')}
+  finally{$('gateBtn').disabled=false}
+});
+$('gateForgot').onclick=async()=>{
+  const email=$('gateEmail').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email))return gErr('Digite o seu e-mail acima e toque de novo em "Esqueci minha senha".');
+  await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email,redirect_to:location.origin+location.pathname})});
+  gOk('Se esse e-mail tiver cadastro, enviamos um link para criar uma nova senha.');
+};
+(async()=>{
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('type')==='recovery'&&h.get('access_token')){recoveryToken=h.get('access_token');setGateMode('reset');$('gate').hidden=false;return}
+  const t=await validToken().catch(()=>null);
+  if(t&&await isBuyer(t).catch(()=>false))openApp();else lockApp();
+})();
+window.roteiroVoxSair=()=>{st.set('sessao','');location.reload()};
+
+/* ---------- Origem do roteiro ---------- */
+function pick(which){
+  $('srcGen').setAttribute('aria-pressed',which==='gen');
+  $('srcOwn').setAttribute('aria-pressed',which==='own');
+  $('gen').hidden=which!=='gen';
+  if(which==='own'){const t=$('scriptText');t.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>t.focus(),400)}
+}
+$('srcGen').onclick=()=>pick('gen');
+$('srcOwn').onclick=()=>pick('own');
+
+/* ---------- Formulário ---------- */
+const fields=['gNicho','gNichoOutro','gObj','gTom','gPublico','gVende','gTema','gPalavra'];
+for(const f of fields){const v=st.get('gen.'+f,null);if(v!==null)$(f).value=v;$(f).addEventListener('input',()=>st.set('gen.'+f,$(f).value));$(f).addEventListener('change',()=>{st.set('gen.'+f,$(f).value);sync()})}
+function sync(){$('gNichoOutroWrap').hidden=$('gNicho').value!=='outro';$('gPalavraWrap').hidden=$('gObj').value!=='vender'}
+sync();
+
+function val(id,fallback){const v=$(id).value.trim();return v||fallback}
+function buildPrompt(){
+  const nicho=$('gNicho').value==='outro'?val('gNichoOutro','[seu nicho]'):$('gNicho').value;
+  const obj=$('gObj').value;
+  const palavra=val('gPalavra','').toUpperCase();
+  const dados=[
+    'Nicho: '+nicho,
+    'Público: '+val('gPublico','[descreva quem é o seu cliente]'),
+    'O que eu vendo: '+val('gVende','[o seu serviço ou produto]'),
+    'Tema: '+val('gTema','[o assunto do vídeo]'),
+    'Objetivo: '+({vender:'vender',atrair:'atrair seguidores',ensinar:'ensinar'}[obj]),
+    obj==='vender'?'Ação que eu quero: '+(palavra?'comentar a palavra '+palavra:'comentar uma palavra-chave (sugira uma curta)'):null,
+    'Tom: '+$('gTom').value
+  ].filter(Boolean).join('\n');
+  const cta=palavra?'"comenta '+palavra+' que eu te explico"':'"comenta [PALAVRA] que eu te explico"';
+  const estrutura={
+    vender:['- DOR: o problema como o público sente, com as palavras dele.','- ERRO: o que ele tenta hoje e por que não resolve.','- VIRADA: o que realmente resolve, mostrando que eu entendo do assunto.','- PROVA: uma explicação simples ou um exemplo que deixa claro que funciona.','- CHAMADA: diga exatamente o que fazer ('+cta+') e o que a pessoa ganha ao fazer.'],
+    atrair:['- DOR OU CURIOSIDADE: algo que o público vive e nunca parou para entender.','- REVELAÇÃO: o que quase ninguém conta sobre isso, mostrando que eu entendo do assunto.','- EXEMPLO: uma situação do dia a dia que deixa a ideia clara.','- CHAMADA: convide para me seguir e diga o que a pessoa vai ganhar seguindo.'],
+    ensinar:['- PROMESSA: o que a pessoa vai conseguir fazer no fim do vídeo.','- PASSO A PASSO: 3 passos curtos e práticos, que ela consegue aplicar hoje.','- ERRO COMUM: o que faz dar errado e como evitar.','- CHAMADA: peça para salvar o vídeo e me seguir para o próximo passo.']
+  }[obj];
+  return [
+'Você é roteirista de Reels que convertem para especialistas. Escreva um roteiro para eu gravar falando para a câmera, com o objetivo de fazer quem assiste agir.',
+'','DADOS',dados,'',
+'ENTREGUE NESTA ORDEM',
+'1. HEADLINE: 3 opções de texto para a tela, até 6 palavras cada, falando da dor ou do desejo do público.',
+'2. GANCHO: 3 opções para os 3 primeiros segundos, uma de cada tipo: dor ("Se você..."), curiosidade ("O erro que...") e contrário ao senso comum ("Pare de..."). Indique a melhor e por quê.',
+'3. ROTEIRO com o melhor gancho, nesta estrutura:',...estrutura,
+'4. LEGENDA: um gancho de uma linha, um parágrafo curto e a mesma chamada do vídeo.',
+'5. FALAS PARA GRAVAR: repita só o que eu falo, do gancho escolhido até a chamada, uma frase por linha, sem títulos e sem marcações, entre as linhas ===FALAS=== e ===FIM===.',
+'','REGRAS',
+'- O tamanho do roteiro é livre: use o necessário para o tema, sem enrolar.',
+'- Fale com UMA pessoa, usando "você".',
+'- Frases curtas, de até 12 palavras, uma por linha, para eu ler em voz alta.',
+'- Linguagem do dia a dia, sem termo técnico sem explicar.',
+'- Cada frase tem que dar motivo para a pessoa continuar assistindo.',
+'- Não invente número, estudo nem depoimento.',
+'- Cada linha precisa caber em uma respiração.'
+  ].join('\n');
+}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}
+}
+function msg(el,text,ok){const m=$(el);m.textContent=text;m.className=ok?'gen-ok':'gen-warn';m.hidden=false}
+async function go(url){
+  if(!val('gTema','')){msg('genMsg','Preencha pelo menos o tema do vídeo.',false);$('gTema').focus();return}
+  const ok=await copy(buildPrompt());
+  msg('genMsg',ok?'Pedido copiado. Cole na conversa da IA e envie. Depois volte aqui para o passo 3.':'Não consegui copiar sozinho. Toque em "Só copiar" de novo ou copie manualmente.',ok);
+  if(url)window.open(url,'_blank','noopener');
+}
+$('genClaude').onclick=()=>go('https://claude.ai/new');
+$('genGpt').onclick=()=>go('https://chatgpt.com/');
+$('genCopy').onclick=()=>go(null);
+
+/* ---------- Trazer as falas de volta ---------- */
+function extract(raw){
+  let t=raw.replace(/\r/g,'');
+  const m=t.match(/=+\s*FALAS\s*=+([\s\S]*?)(=+\s*FIM\s*=+|$)/i);
+  const found=!!m;if(m)t=m[1];
+  const lines=t.split('\n').map(l=>l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').replace(/^["“”]|["“”]$/g,'').trim()).filter(l=>l&&!/^=+/.test(l));
+  return {text:lines.join('\n'),found};
+}
+$('genUse').onclick=()=>{
+  const raw=$('genBack').value;
+  if(!raw.trim()){msg('genUseMsg','Cole primeiro a resposta da IA.',false);return}
+  const r=extract(raw);
+  const s=$('scriptText');s.value=r.text;s.dispatchEvent(new Event('input',{bubbles:true}));
+  msg('genUseMsg',r.found?'Pronto! As falas estão no seu roteiro. Coloque o fone e toque em Começar.':'Não achei a marcação ===FALAS===, então usei o texto inteiro. Confira e apague o que não for fala.',r.found);
+  setTimeout(()=>$('player').scrollIntoView({behavior:'smooth',block:'start'}),r.found?600:1800);
+};
+})();
+</script>
+
 </body>
 </html>
