@@ -255,6 +255,33 @@ textarea:focus,.settings select:focus,.gen input:focus{border-color:var(--glow);
 .gate-box [hidden]{display:none}
 .logout{margin:18px auto 0;display:block}
 </style>
+<!-- Motor de Studio IA: modo aba (só quando aberto dentro do app unificado) -->
+<script>
+(function(){
+const q=new URLSearchParams(location.search),parte=q.get('parte');
+if(!parte||window.parent===window)return;
+document.documentElement.classList.add('embed','parte-'+parte);
+const css=document.createElement('style');
+css.textContent=`.embed .brand,.embed .mast,.embed .logout{display:none!important}
+.embed main{padding-top:12px!important}
+.parte-roteiro #player,.parte-roteiro .rhythm,.parte-roteiro .tips,.parte-roteiro #list{display:none!important}
+.parte-roteiro #list{display:none}.parte-roteiro section:has(#list){display:none!important}
+.parte-voz .source{display:none!important}
+.ir-voz{display:block;width:100%;margin-top:14px;min-height:54px;border:0;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;background:#f4c27a;color:#111}`;
+document.head.appendChild(css);
+function irVoz(){try{window.parent.motorIr&&window.parent.motorIr('voz')}catch(e){}}
+window.addEventListener('DOMContentLoaded',()=>{
+  if(parte==='roteiro'){
+    const sec=document.querySelector('section.script');
+    const b=document.createElement('button');b.type='button';b.className='ir-voz';b.textContent='Ouvir na aba Voz';b.onclick=irVoz;sec.appendChild(b);
+    const g=document.getElementById('genUse');if(g){const old=g.onclick;g.onclick=function(){old&&old.call(this);setTimeout(irVoz,900)}}
+  }
+});
+if(parte==='voz'){
+  window.addEventListener('storage',e=>{if(e.key==='roteiroVox.script'&&e.newValue!==null){const t=document.getElementById('scriptText');if(t&&t.value!==e.newValue){t.value=e.newValue;t.dispatchEvent(new Event('input',{bubbles:true}))}}});
+}
+})();
+</script>
 </head>
 <body>
 <div id="gate" class="gate" hidden>
@@ -464,7 +491,7 @@ const synth=window.speechSynthesis;
 const ttsOK=!!synth&&typeof SpeechSynthesisUtterance==='function';
 const PREFIX='roteiroVox.';
 /* Voz de IA (OpenAI via Supabase) */
-const TTS_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/tts';
+const TTS_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/motor-ia';let aiLimite=false;
 const TTS_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
 const AI_OK=TTS_URL.startsWith('https://');
 const AI_VOICES=[['ai:nova','Nova · feminina, clara'],['ai:coral','Coral · feminina, calorosa'],['ai:shimmer','Shimmer · feminina, suave'],['ai:onyx','Onyx · masculina, grave'],['ai:ash','Ash · masculina, leve']];
@@ -474,8 +501,9 @@ let playerUnlocked=false,sayResolve=null;
 function aiFetch(text,voice){
   const key=voice+'|'+text;
   if(aiCache.has(key))return aiCache.get(key);
-  const pr=fetch(TTS_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TTS_KEY,'apikey':TTS_KEY},body:JSON.stringify({text,voice:voice.slice(3)})})
-    .then(r=>{if(!r.ok)throw new Error('tts '+r.status);return r.blob()})
+  const pr=Promise.resolve(window.roteiroVoxToken?window.roteiroVoxToken():null)
+    .then(t=>{if(!t)throw new Error('login');return fetch(TTS_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t,'apikey':TTS_KEY},body:JSON.stringify({acao:'voz',text,voice:voice.slice(3)})})})
+    .then(r=>{if(r.status===429)aiLimite=true;if(!r.ok)throw new Error('tts '+r.status);return r.blob()})
     .then(b=>URL.createObjectURL(b));
   pr.catch(()=>aiCache.delete(key));
   aiCache.set(key,pr);return pr;
@@ -555,7 +583,7 @@ function sayAI(text){
 let aiFailed=false;
 function say(text){
   if(isAI()&&!aiFailed){
-    return sayAI(text).catch(e=>{aiFailed=true;setStatus('Voz de IA indisponível agora · usando a voz do aparelho');return sayDevice(text)});
+    return sayAI(text).catch(e=>{aiFailed=true;setStatus(aiLimite?'Limite de voz IA do mês atingido · usando a voz do aparelho':'Voz de IA indisponível agora · usando a voz do aparelho');return sayDevice(text)});
   }
   return sayDevice(text);
 }
@@ -1045,6 +1073,7 @@ $('gateForgot').onclick=async()=>{
   if(t&&await isBuyer(t).catch(()=>false))openApp();else lockApp();
 })();
 window.roteiroVoxSair=()=>{st.set('sessao','');location.reload()};
+window.roteiroVoxToken=validToken;
 
 /* ---------- Origem do roteiro ---------- */
 function pick(which){
