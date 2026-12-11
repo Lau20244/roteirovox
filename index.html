@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ensaie e grave seus vídeos com o roteiro sendo soprado no fone, frase por frase.">
-<style>[hidden]{display:none!important}.gen-alt{margin-top:18px;border:1px solid var(--line,#333);border-radius:14px;padding:10px 14px}.gen-alt summary{cursor:pointer;font-weight:700;color:var(--muted,#aaa)}#genOutTxt{width:100%;margin-top:8px}
+<style>[hidden]{display:none!important}.hint{display:block;font-weight:400;font-size:.82rem;opacity:.7;margin-top:4px}.out-box{border:1px solid var(--line,#333);border-radius:14px;padding:12px 14px;margin-top:12px}.out-t{font-weight:800;margin:0}.out-v{white-space:pre-line;margin:8px 0 10px;line-height:1.5}.empty-msg{margin:6px 0 10px}.empty-msg button{margin-left:6px}.gen-alt{margin-top:18px;border:1px solid var(--line,#333);border-radius:14px;padding:10px 14px}.gen-alt summary{cursor:pointer;font-weight:700;color:var(--muted,#aaa)}#genOutTxt{width:100%;margin-top:8px}
 </style>
 <title>RoteiroVox</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -394,12 +394,15 @@ if(parte==='voz'){
         </label>
         <label for="gPublico" class="wide">Para quem é o vídeo
           <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
+          <small class="hint">Quem você quer que assista. Quanto mais claro, melhor o roteiro.</small>
         </label>
         <label for="gVende" class="wide">O que você vende
           <input id="gVende" type="text" placeholder="Ex.: clareamento a laser no consultório">
+          <small class="hint">Seu serviço, curso ou produto.</small>
         </label>
-        <label for="gTema" class="wide">Tema do vídeo
+        <label for="gTema" class="wide">Sobre o que é este vídeo?
           <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
+          <small class="hint">O assunto que você vai falar neste vídeo.</small>
         </label>
         <label for="gPalavra" id="gPalavraWrap">Palavra para comentar
           <input id="gPalavra" type="text" placeholder="Ex.: SORRISO">
@@ -412,38 +415,23 @@ if(parte==='voz'){
       </div>
       <p id="genIAMsg" class="gen-ok" role="status" hidden></p>
       <div id="genOut" hidden>
-        <p class="small gen-note">As falas já foram para o seu roteiro. Aqui embaixo ficam a headline, os ganchos e a legenda para você usar quando postar.</p>
-        <textarea id="genOutTxt" rows="10" readonly></textarea>
-        <div class="gen-actions"><button id="genOutCopy" type="button" class="ghost">Copiar tudo</button><button id="genAgain" type="button" class="ghost">Criar outra versão</button></div>
+        <div class="out-box"><p class="out-t">1 · Texto da tela</p><p class="small gen-note">Escreva no vídeo, no começo.</p><p id="outTela" class="out-v"></p><button type="button" class="ghost" data-copy="outTela">Copiar texto da tela</button></div>
+        <div class="out-box"><p class="out-t">2 · Roteiro para gravar</p><p class="small gen-note">Já está em "Seu roteiro" logo abaixo e na aba Voz.</p><p id="outFalas" class="out-v"></p><button type="button" class="ghost" data-copy="outFalas">Copiar roteiro</button></div>
+        <div class="out-box"><p class="out-t">3 · Legenda</p><p class="small gen-note">Cole na hora de postar.</p><p id="outLegenda" class="out-v"></p><button type="button" class="ghost" data-copy="outLegenda">Copiar legenda</button></div>
+        <div class="gen-actions"><button id="genAgain" type="button" class="ghost">Criar outra versão</button></div>
+        <p id="genUso" class="small gen-note" hidden></p>
       </div>
-      <details class="gen-alt"><summary>Prefere usar o seu próprio Claude ou ChatGPT?</summary>
-      <p class="gen-step"><b>a</b>Copie o pedido</p>
-      <p class="small gen-note">O pedido completo é copiado. No Claude ou no ChatGPT, é só colar e enviar.</p>
-      <div class="gen-actions">
-        <button id="genClaude" type="button" class="btn-main">Copiar pedido e abrir o Claude</button>
-        <button id="genGpt" type="button" class="ghost">Abrir no ChatGPT</button>
-        <button id="genCopy" type="button" class="ghost">Só copiar</button>
-      </div>
-      <p id="genMsg" class="gen-ok" role="status" hidden></p>
-
-      <p class="gen-step"><b>b</b>Cole aqui a resposta inteira da IA</p>
-      <textarea id="genBack" rows="6" placeholder="Cole aqui tudo o que a IA respondeu. O app separa as falas sozinho."></textarea>
-      <div class="gen-actions">
-        <button id="genUse" type="button" class="btn-main">Usar as falas no RoteiroVox</button>
-      </div>
-      <p id="genUseMsg" class="gen-ok" role="status" hidden></p>
-      <p class="small gen-note">A headline, os ganchos extras e a legenda continuam na conversa da IA para você copiar quando postar.</p>
-      </details>
     </div>
   </section>
 
   <section class="script">
     <div class="row-head"><h2><label for="scriptText">Seu roteiro</label></h2><span id="stats" class="small"></span></div>
-    <textarea id="scriptText" rows="8" spellcheck="true"></textarea>
+    <p id="emptyMsg" class="empty-msg" hidden>Seu roteiro está vazio. <button id="goRoteiro" type="button" class="ghost">Criar meu roteiro na aba Roteiro</button></p>
+    <textarea id="scriptText" rows="8" spellcheck="true" placeholder="Ex.: Se você sente culpa quando descansa, escuta isso.&#10;Você não é preguiçosa.&#10;Você só aprendeu que só tem valor quando produz.&#10;(uma frase por linha)"></textarea>
     <div class="row">
-      <button id="sample" type="button" class="ghost">Usar roteiro de exemplo</button>
-      <button id="clear" type="button" class="ghost">Apagar roteiro</button>
+      <button id="own" type="button" class="ghost">Usar meu próprio roteiro</button>
     </div>
+    <p id="ownMsg" class="small" hidden></p>
     <p class="small">Uma ideia por linha funciona melhor. Ponto final, interrogação e exclamação também separam as frases. Seu texto fica salvo neste aparelho.</p>
   </section>
 
@@ -950,17 +938,21 @@ $('camStop').onclick=()=>stopRecording();
 $('retake').onclick=()=>{$('result').hidden=true;index=0;startRecording()};
 $('share').onclick=async()=>{try{await navigator.share({files:[takeFile],title:'Meu vídeo RoteiroVox'})}catch(e){}};
 $('testVoice').onclick=()=>{unlockSpeech();if(active||recording)return;stopVoice();setTimeout(()=>{say('Oi! Eu vou ler o seu roteiro, uma frase por vez.').catch(()=>{})},60)};
-$('sample').onclick=()=>{$('scriptText').value=SAMPLE;store.set('script',SAMPLE);stopVoice();paused=false;done=false;build(false);setStatus(statusIdle())};
-let clearArmed=null;
-$('clear').onclick=()=>{
-  const b=$('clear');
-  if(!clearArmed){b.textContent='Toque de novo para apagar';clearArmed=setTimeout(()=>{b.textContent='Apagar roteiro';clearArmed=null},3000);return}
-  clearTimeout(clearArmed);clearArmed=null;b.textContent='Apagar roteiro';
-  $('scriptText').value='';store.set('script','');stopVoice();build(false);setStatus(statusIdle());$('scriptText').focus();
+function setScript(v){$('scriptText').value=v;store.set('script',v);stopVoice();paused=false;done=false;build(false);setStatus(statusIdle());emptyCheck()}
+function emptyCheck(){const e=$('emptyMsg');if(e)e.hidden=!!$('scriptText').value.trim()}
+let ownArmed=null;
+$('own').onclick=async()=>{
+  const b=$('own'),m=$('ownMsg'),tem=!!$('scriptText').value.trim();
+  if(tem&&!ownArmed){b.textContent='Trocar o roteiro atual? Toque de novo';m.hidden=false;m.textContent='O roteiro que está na caixa será substituído.';ownArmed=setTimeout(()=>{b.textContent='Usar meu próprio roteiro';m.hidden=true;ownArmed=null},4000);return}
+  clearTimeout(ownArmed);ownArmed=null;b.textContent='Usar meu próprio roteiro';
+  let txt='';try{txt=(await navigator.clipboard.readText()||'').trim()}catch(e){}
+  if(txt){setScript(txt);m.hidden=false;m.textContent='Pronto! Colei o texto que você tinha copiado. Confira na caixa.'}
+  else{setScript('');m.hidden=false;m.textContent='Cole ou escreva o seu roteiro na caixa acima, uma frase por linha.';$('scriptText').focus()}
 };
+$('goRoteiro').onclick=()=>{try{if(window.parent!==window&&parent.motorIr){parent.motorIr('roteiro');return}}catch(e){}const g=$('srcGen');if(g){g.click();g.scrollIntoView({behavior:'smooth',block:'center'})}};
 let editTimer=null;
 $('scriptText').addEventListener('input',()=>{
-  clearTimeout(editTimer);
+  emptyCheck();clearTimeout(editTimer);
   editTimer=setTimeout(()=>{
     store.set('script',$('scriptText').value);
     if(active&&!recording){stopVoice();paused=true}
@@ -990,8 +982,8 @@ buildChips();
 refreshVoices();
 if(ttsOK&&synth.addEventListener)synth.addEventListener('voiceschanged',refreshVoices);
 const saved=store.get('script',null);
-$('scriptText').value=saved===null?SAMPLE:saved;
-build(false);
+$('scriptText').value=saved===null?'':saved;
+build(false);emptyCheck();
 setStatus(statusIdle());
 })();
 </script>
@@ -1127,12 +1119,11 @@ function buildPrompt(){
   return [
 'Você é roteirista de Reels que convertem para especialistas. Escreva um roteiro para eu gravar falando para a câmera, com o objetivo de fazer quem assiste agir.',
 '','DADOS',dados,'',
-'ENTREGUE NESTA ORDEM',
-'1. HEADLINE: 3 opções de texto para a tela, até 6 palavras cada, falando da dor ou do desejo do público.',
-'2. GANCHO: 3 opções para os 3 primeiros segundos, uma de cada tipo: dor ("Se você..."), curiosidade ("O erro que...") e contrário ao senso comum ("Pare de..."). Indique a melhor e por quê.',
-'3. ROTEIRO com o melhor gancho, nesta estrutura:',...estrutura,
-'4. LEGENDA: um gancho de uma linha, um parágrafo curto e a mesma chamada do vídeo.',
-'5. FALAS PARA GRAVAR: repita só o que eu falo, do gancho escolhido até a chamada, uma frase por linha, sem títulos e sem marcações, entre as linhas ===FALAS=== e ===FIM===.',
+'ENTREGUE UMA ÚNICA VERSÃO PRONTA, em JSON, com estas 3 chaves:',
+'- "tela": o texto para escrever no vídeo, até 6 palavras, falando da dor ou do desejo do público.',
+'- "falas": lista com as frases que eu falo, do gancho até a chamada, uma frase por item, sem títulos, sem marcações e sem nomes das partes. Comece pelo gancho mais forte (dor, curiosidade ou contrário ao senso comum) e siga esta estrutura:',...estrutura,
+'- "legenda": um gancho de uma linha, um parágrafo curto e a mesma chamada do vídeo.',
+'Não dê opções nem explicações. Só o JSON.',
 '','REGRAS',
 '- O tamanho do roteiro é livre: use o necessário para o tema, sem enrolar.',
 '- Fale com UMA pessoa, usando "você".',
@@ -1149,40 +1140,55 @@ async function copy(t){
     let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}
 }
 function msg(el,text,ok){const m=$(el);m.textContent=text;m.className=ok?'gen-ok':'gen-warn';m.hidden=false}
-async function go(url){
-  if(!val('gTema','')){msg('genMsg','Preencha pelo menos o tema do vídeo.',false);$('gTema').focus();return}
-  const ok=await copy(buildPrompt());
-  msg('genMsg',ok?'Pedido copiado. Cole na conversa da IA e envie. Depois volte aqui para o passo 3.':'Não consegui copiar sozinho. Toque em "Só copiar" de novo ou copie manualmente.',ok);
-  if(url)window.open(url,'_blank','noopener');
-}
-$('genClaude').onclick=()=>go('https://claude.ai/new');
-$('genGpt').onclick=()=>go('https://chatgpt.com/');
-$('genCopy').onclick=()=>go(null);
+
 /* ---------- Criar o roteiro dentro do app (porta motor-ia, conta no limite do mês) ---------- */
 function falasDe(raw){let t=raw.replace(/\r/g,'');const m=t.match(/=+\s*FALAS\s*=+([\s\S]*?)(=+\s*FIM\s*=+|$)/i);if(m)t=m[1];
   return {found:!!m,text:t.split('\n').map(l=>l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').replace(/^["“”]|["“”]$/g,'').trim()).filter(l=>l&&!/^=+/.test(l)).join('\n')}}
 const MOTOR_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/motor-ia',MOTOR_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
 async function criarRoteiro(){
-  if(!val('gTema','')){msg('genIAMsg','Preencha pelo menos o tema do vídeo.',false);$('gTema').focus();return}
+  if(!val('gTema','')){msg('genIAMsg','Preencha sobre o que é este vídeo.',false);$('gTema').focus();return}
   const b=$('genIA'),b2=$('genAgain');b.disabled=true;if(b2)b2.disabled=true;b.textContent='Criando seu roteiro…';msg('genIAMsg','Isso leva uns 10 a 20 segundos.',true);
   try{
     const t=window.roteiroVoxToken?await window.roteiroVoxToken():null;
     if(!t){msg('genIAMsg','Sua sessão expirou. Saia e entre de novo.',false);return}
-    const r=await fetch(MOTOR_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:MOTOR_KEY},body:JSON.stringify({acao:'texto',prompt:buildPrompt()})});
+    const r=await fetch(MOTOR_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:MOTOR_KEY},body:JSON.stringify({acao:'texto',prompt:buildPrompt(),json:true})});
     let d={};try{d=await r.json()}catch(_){}
     if(r.status===429){msg('genIAMsg','Você usou os '+(d.limite||'')+' usos de IA do seu plano neste mês. No dia 1º libera de novo.',false);return}
     if(r.status===403){msg('genIAMsg','Sua assinatura não está ativa.',false);return}
     if(!r.ok||!d.texto){msg('genIAMsg','A IA não respondeu agora. Tente de novo em instantes.',false);return}
-    const f=falasDe(d.texto);const s=$('scriptText');s.value=f.text;s.dispatchEvent(new Event('input',{bubbles:true}));
-    $('genOutTxt').value=d.texto.replace(/=+\s*FALAS\s*=+[\s\S]*?(=+\s*FIM\s*=+|$)/i,'').trim();$('genOut').hidden=false;
-    msg('genIAMsg',f.found?'Pronto! Seu roteiro está criado. Confira em "Seu roteiro" logo abaixo.':'Roteiro criado. Confira as falas em "Seu roteiro" e apague o que não for fala.',f.found);
+    let o=null;try{o=JSON.parse(d.texto)}catch(_){}
+    if(!o||!o.falas){msg('genIAMsg','A IA respondeu fora do formato. Toque em Criar meu roteiro de novo.',false);return}
+    const limpa=l=>String(l).replace(/^\s*(?:[-*•>]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').trim();
+    const falas=(Array.isArray(o.falas)?o.falas:String(o.falas).split('\n')).map(limpa).filter(Boolean).join('\n');
+    const s=$('scriptText');s.value=falas;s.dispatchEvent(new Event('input',{bubbles:true}));
+    $('outTela').textContent=limpa(o.tela||'');$('outFalas').textContent=falas;$('outLegenda').textContent=String(o.legenda||'').trim();
+    $('genOut').hidden=false;
+    if(d.usados!=null&&d.limite){const f=d.limite-d.usados,u=$('genUso');u.hidden=false;u.textContent='Você usou '+d.usados+' de '+d.limite+' usos de IA este mês.'+(f<=Math.ceil(d.limite*0.1)?' Restam só '+f+'. No dia 1º renova.':'')}
+    msg('genIAMsg','Pronto! Seu roteiro está criado. Veja as 3 partes logo abaixo.',true);
     $('genIAMsg').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(_){msg('genIAMsg','Sem conexão. Confira a internet e tente de novo.',false)}
   finally{b.disabled=false;if(b2)b2.disabled=false;b.textContent='Criar meu roteiro'}
 }
 $('genIA').onclick=criarRoteiro;
 $('genAgain').onclick=criarRoteiro;
-$('genOutCopy').onclick=async()=>{const ok=await copy($('genOutTxt').value);msg('genIAMsg',ok?'Copiado.':'Não consegui copiar. Selecione o texto e copie.',ok)};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const ok=await copy($(b.dataset.copy).textContent);const o=b.textContent;b.textContent=ok?'Copiado ✓':'Selecione e copie';setTimeout(()=>b.textContent=o,1800)});
+/* exemplos cinza que mudam com o nicho */
+const EX={
+'Dentista':['mulheres de 30 a 50 anos com vergonha do sorriso','clareamento a laser no consultório','por que o clareamento caseiro pode piorar a sensibilidade','SORRISO'],
+'Psicóloga':['mulheres que se cobram demais e vivem cansadas','terapia online','por que você se cobra tanto e nunca se sente suficiente','LEVEZA'],
+'Nutricionista':['mulheres que vivem começando dieta na segunda','consulta com plano alimentar','por que cortar o pão não emagrece ninguém','PLANO'],
+'Médico(a)':['adultos que vivem com cansaço sem motivo','consulta de check-up','3 exames que quase ninguém faz e deveria','CHECKUP'],
+'Fisioterapeuta':['quem trabalha sentado e vive com dor nas costas','sessões de fisioterapia','o erro na cadeira que piora sua dor nas costas','POSTURA'],
+'Esteticista':['mulheres que querem pele bonita sem procedimento caro','limpeza de pele','o passo que falta na sua rotina de pele','PELE'],
+'Advogado(a)':['trabalhadores que foram demitidos','consulta trabalhista','3 direitos que a empresa não te conta na demissão','DIREITOS'],
+'Contador(a)':['MEIs que não sabem quanto podem faturar','abertura e contabilidade de empresa','o erro que faz o MEI pagar imposto a mais','MEI'],
+'Personal trainer':['mulheres acima de 40 que querem voltar a treinar','consultoria de treino online','por que treinar todo dia pode te atrasar','TREINO'],
+'Corretor(a) de imóveis':['casais procurando o primeiro apartamento','venda de apartamentos na planta','o que ninguém te conta antes de comprar na planta','APÊ'],
+'Mentor(a) / coach':['profissionais que querem mudar de carreira','mentoria individual','o sinal de que você já passou da hora de mudar','MUDAR'],
+'Professor(a)':['pais de alunos com dificuldade em matemática','aulas particulares','como ajudar seu filho na tarefa sem brigar','AULA'],
+'outro':['quem é o seu cliente ideal','o seu serviço ou produto','o assunto que você vai falar neste vídeo','PALAVRA']};
+function exemplos(){const e=EX[$('gNicho').value]||EX.outro;['gPublico','gVende','gTema','gPalavra'].forEach((id,i)=>$(id).placeholder='Ex.: '+e[i])}
+$('gNicho').addEventListener('change',exemplos);exemplos();
 
 /* ---------- Trazer as falas de volta ---------- */
 function extract(raw){
@@ -1192,14 +1198,6 @@ function extract(raw){
   const lines=t.split('\n').map(l=>l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').replace(/^["“”]|["“”]$/g,'').trim()).filter(l=>l&&!/^=+/.test(l));
   return {text:lines.join('\n'),found};
 }
-$('genUse').onclick=()=>{
-  const raw=$('genBack').value;
-  if(!raw.trim()){msg('genUseMsg','Cole primeiro a resposta da IA.',false);return}
-  const r=extract(raw);
-  const s=$('scriptText');s.value=r.text;s.dispatchEvent(new Event('input',{bubbles:true}));
-  msg('genUseMsg',r.found?'Pronto! As falas estão no seu roteiro. Coloque o fone e toque em Começar.':'Não achei a marcação ===FALAS===, então usei o texto inteiro. Confira e apague o que não for fala.',r.found);
-  setTimeout(()=>$('player').scrollIntoView({behavior:'smooth',block:'start'}),r.found?600:1800);
-};
 })();
 </script>
 
