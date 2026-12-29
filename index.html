@@ -384,9 +384,9 @@ if(parte==='voz'){
           <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
           <small class="hint">Quem você quer que assista. Quanto mais claro, melhor o roteiro.</small>
         </label>
-        <label for="gVende" class="wide">O que você vende
+        <label for="gVende" class="wide">O que você vende neste conteúdo
           <input id="gVende" type="text" placeholder="Ex.: clareamento a laser no consultório">
-          <small class="hint">Seu serviço, curso ou produto.</small>
+          <small class="hint">Um produto só e o que ele faz. Se você vende várias coisas, escreva só a do assunto de hoje.</small>
         </label>
         <label for="gTema" class="wide">Sobre o que você quer falar?
           <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
@@ -1150,6 +1150,10 @@ function buildPrompt(){
 '- A venda entra como o próximo passo natural. Nunca soa como propaganda.',
 '- Escreva como se fala, não como se escreve. Sem ponto e vírgula, sem dois pontos, sem frase de manual (ex.: "procure exercícios de criação e revisão de conteúdo"). Se você não diria isso a uma amiga tomando café, reescreva.',
 '- A segunda frase NÃO responde ao gancho. Ela mostra a cena ou aprofunda a dor.',
+'- O NICHO é a área de quem fala, não o assunto do conteúdo. O assunto é o TEMA. Não explique o nicho em geral, a menos que o tema peça.',
+'- O PRODUTO está nos DADOS, em "O que eu vendo". Se citar mais de um, use só o que mais combina com o tema. Diga o que ele faz com as palavras dos DADOS. Não invente função, preço nem resultado.',
+'- Use palavras neutras de gênero (ex.: "quem assiste", "a pessoa", "você"), a menos que o público dos DADOS diga que é mulher ou homem.',
+'- Nunca use ponto e vírgula. Não termine com promessa vaga como "com mais leveza". Diga o que a pessoa vai conseguir fazer.',
 '- O TEMA é o assunto, não o gancho. Não responda ao tema como se fosse uma pergunta. Crie o gancho a partir da dor do público e entre no assunto pela cena.',
 '','PENSE NESTA ORDEM',
 '1. Qual é a dúvida ou o incômodo real desse público sobre o tema, com as palavras que ele usaria numa conversa?',
