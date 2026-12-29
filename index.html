@@ -387,11 +387,6 @@ if(parte==='voz'){
             <option value="ensinar">Ensinar um passo a passo</option>
           </select>
         </label>
-        <label for="gTom">Tom
-          <select id="gTom">
-            <option>acolhedor e direto</option><option>firme e objetivo</option><option>leve e bem-humorado</option><option>didático e técnico</option>
-          </select>
-        </label>
         <label for="gPublico" class="wide">Para quem é o vídeo
           <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
           <small class="hint">Quem você quer que assista. Quanto mais claro, melhor o roteiro.</small>
@@ -410,6 +405,13 @@ if(parte==='voz'){
           <p id="duvMsg" hidden></p>
           <div id="duvLista" hidden></div>
         </div>
+        <details class="wide" id="maisOpc" style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Mais opções (se quiser)</summary>
+          <div style="display:grid;gap:12px;margin-top:8px">
+        <label for="gTom">Tom
+          <select id="gTom">
+            <option>acolhedor e direto</option><option>firme e objetivo</option><option>leve e bem-humorado</option><option>didático e técnico</option>
+          </select>
+        </label>
         <label for="gPalavra" id="gPalavraWrap">Palavra para comentar
           <input id="gPalavra" type="text" placeholder="Ex.: SORRISO">
         </label>
@@ -417,6 +419,8 @@ if(parte==='voz'){
           <input id="gRecebe" type="text" placeholder="Ex.: um vídeo mostrando como funciona">
           <small class="hint">O que você vai mandar no direct. A IA só promete isso no roteiro.</small>
         </label>
+          </div>
+        </details>
       </div>
 
       <p class="gen-step"><b>2</b>Crie o roteiro</p>
@@ -1118,7 +1122,7 @@ function buildPrompt(){
     'O que eu vendo: '+val('gVende','[o seu serviço ou produto]'),
     'Tema: '+val('gTema','[o assunto do vídeo]'),
     'Objetivo: '+({vender:'vender',atrair:'atrair seguidores',ensinar:'ensinar um passo a passo'}[obj]),
-    obj==='vender'?'O que a pessoa recebe ao comentar: '+val('gRecebe','uma explicação minha no direct'):null,
+    obj==='vender'?'O que a pessoa recebe ao comentar: '+val('gRecebe','não informado. Prometa só que eu respondo no direct. Não ofereça mais nada'):null,
     'Tom: '+$('gTom').value
   ].filter(Boolean).join('\n');
   const cta=palavra?'comenta '+palavra:'comenta [crie uma palavra curta ligada ao tema]';
@@ -1132,7 +1136,7 @@ function buildPrompt(){
   };
   const usar={vender:['pergunta','erro','dica','contraste'],atrair:['pergunta','erro','contraste','crenca'],ensinar:['passos']}[obj];
   const chamada={
-    vender:'peça "'+cta+'" e diga o que ela recebe, exatamente como está nos DADOS. Ligue ao que eu vendo dentro dessa mesma frase ou na frase anterior.',
+    vender:'peça "'+cta+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro.',
     atrair:'convide para me seguir e diga o que ela vai aprender comigo.',
     ensinar:'peça para salvar o vídeo e me seguir para o próximo passo.'
   }[obj];
@@ -1161,6 +1165,8 @@ function buildPrompt(){
 '- Dê a orientação uma vez só. Não repita com outras palavras.',
 '- Uma cena ou exemplo concreto do dia a dia desse público, no máximo.',
 '- Troque termo técnico por palavra comum. Se precisar dele, explique na mesma frase.',
+'- Evite, ou explique na hora, palavras como gancho, CTA, chamada para ação, pauta, copy, funil, engajamento, persona e storytelling. Quem assiste não é do meio de marketing.',
+'- Fale com o público dos DADOS. Se o que eu vendo for para empresas mas o público for pessoa, fale com a pessoa.',
 '- A ÚLTIMA frase é a chamada: '+chamada+' Nada depois dela.',
 '','VERDADE',
 '- Não invente número, estudo, lei, depoimento, cliente, paciente nem história que aconteceu comigo. Para dar exemplo, use "imagina que você...".',
@@ -1170,7 +1176,7 @@ function buildPrompt(){
 '','RESPONDA SÓ COM JSON, com estas chaves, nesta ordem:',
 '- "estrutura": o nome da estrutura escolhida.',
 '- "ganchos": lista com os 5 ganchos.',
-'- "tela": texto para o começo do vídeo, até 6 palavras. Faz sentido sem som, provoca curiosidade, não repete o gancho e não entrega a resposta.',
+'- "tela": texto para o começo do vídeo, até 6 palavras. Tem que combinar com o assunto das falas. Faz sentido sem som, provoca curiosidade, não repete o gancho e não entrega a resposta.',
 '- "falas": lista com as frases que eu falo, uma por item. A primeira é o gancho escolhido. Sem títulos, sem marcações e sem o nome das partes.',
 '- "legenda": uma linha que prende, um parágrafo curto que ajuda quem só lê e a mesma chamada do vídeo.'
   ].join('\n');
