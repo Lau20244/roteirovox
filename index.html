@@ -1134,21 +1134,41 @@ function buildPrompt(){
     crenca:'CRENÇA QUEBRADA: o que ele acredita > por que parece verdade > o que acontece de fato > o que fazer no lugar > chamada.',
     passos:'PASSO A PASSO: o que ele vai conseguir fazer > passo 1 > passo 2 > passo 3 > o erro que estraga tudo > chamada.'
   };
-  const usar={vender:['pergunta','erro','dica','contraste'],atrair:['pergunta','erro','contraste','crenca'],ensinar:['passos']}[obj];
+  const usar={vender:['dica','erro'],atrair:['pergunta','erro','contraste','crenca'],ensinar:['passos']}[obj];
   const chamada={
-    vender:'peça "'+cta+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro.',
+    vender:'peça "'+cta+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro. Diga o que é esse item em uma frase simples, como alguém de fora entenderia.',
     atrair:'convide para me seguir e diga o que ela vai aprender comigo.',
     ensinar:'peça para salvar o vídeo e me seguir para o próximo passo.'
   }[obj];
   return [
 'Você é o roteirista de Reels de um especialista. Seu trabalho é fazer um desconhecido parar, entender, confiar e agir. Vou gravar falando para a câmera.',
 '','DADOS',dados,
+'','COMO O COPYWRITER DE CONTEÚDO TRABALHA',
+'- Dor primeiro, produto depois. Abra pela dor do público ou por algo que contraria o que ele acredita.',
+'- Ensine de verdade, mas só uma parte. A pessoa sai sabendo fazer um primeiro passo.',
+'- O roteiro tem virada: a cena mostra o problema, a dica ajuda, e então aparece o que ainda falta.',
+'- A venda entra como o próximo passo natural. Nunca soa como propaganda.',
+'- Escreva como se fala, não como se escreve. Sem ponto e vírgula, sem dois pontos, sem frase de manual (ex.: "procure exercícios de criação e revisão de conteúdo"). Se você não diria isso a uma amiga tomando café, reescreva.',
+'- A segunda frase NÃO responde ao gancho. Ela mostra a cena ou aprofunda a dor.',
 '','PENSE NESTA ORDEM',
 '1. Qual é a dúvida ou o incômodo real desse público sobre o tema, com as palavras que ele usaria numa conversa?',
 '2. Qual estrutura conta melhor esse tema?',...usar.map(k=>'   - '+ESTRUTURAS[k]),
 '3. Crie 5 ganchos diferentes e escolha o que mais faria esse público parar.',
 '4. Escreva as falas.',
 '5. Releia como um espectador apressado. Corte o que repete, o que é óbvio e o que soa como texto de empresa.',
+'6. Confira antes de responder: abre pela dor? Soa como fala? Explica o que é o produto em uma frase simples? Tem algo inventado? A última frase é a chamada? Se algo falhar, corrija.',
+'','EXEMPLO DE NÍVEL (outro nicho, objetivo vender). Mostra o ritmo e a virada. NÃO copie as frases:',
+'Você corta o pão e a balança não mexe?',
+'Imagina a cena. Segunda-feira, café sem pão, orgulho total.',
+'Na quinta, você está comendo bolacha no carro.',
+'O problema não é o pão.',
+'É que cortar uma coisa só não monta uma rotina.',
+'Sem rotina, o corpo pede de volta o que você tirou.',
+'Comece pelo que entra no prato, não pelo que sai.',
+'Pense em uma refeição que você consegue repetir amanhã.',
+'Isso já quebra o ciclo da segunda-feira.',
+'Mas o plano inteiro, feito para a sua rotina, é outra conversa.',
+'Comenta PLANO e eu respondo no direct.',
 '','GANCHO (a primeira frase)',
 '- Até 12 palavras, fácil de falar.',
 '- O público se reconhece na hora: uma cena, uma dúvida ou uma frase que ele mesmo diria.',
