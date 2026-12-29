@@ -1136,17 +1136,17 @@ function buildPrompt(){
     dica:'DICA PRONTA COM VIRADA: uma dica que dá para usar hoje > o que muda quando ele usa > "só que isso resolve só uma parte" > o que ainda falta, ligado ao que eu vendo > chamada.',
     contraste:'ANTES E DEPOIS: como ele faz hoje > como fica do jeito certo > o que mudou entre um e outro > o primeiro passo > chamada.',
     crenca:'CRENÇA QUEBRADA: o que ele acredita > por que parece verdade > o que acontece de fato > o que fazer no lugar > chamada.',
-    passos:'PASSO A PASSO: o que ele vai conseguir fazer > passo 1 > passo 2 > passo 3 > o erro que estraga tudo > chamada.',
-    conexao:'CONEXÃO: a cena que o público vive e quase nunca conta > o que ele sente nessa cena > por que isso é comum e não é culpa dele > um passo pequeno para aliviar > convite para ele contar a própria experiência. Não invente história de quem fala. Use "imagina que você...".',
-    demo:'DEMONSTRAÇÃO: o resultado primeiro > o que eu faço, passo a passo na tela > o que aparece > para quem serve > chamada. Use SÓ o que o produto faz segundo "O que eu vendo". Não invente função.'
+    passos:'PASSO A PASSO: o que ele vai conseguir fazer > "Passo um" > "Passo dois" > "Passo três", cada passo uma ação específica > o erro mais comum que estraga tudo, em uma frase > chamada. No máximo 3 passos.',
+    conexao:(palavra?'CONEXÃO: a cena que o público vive e quase nunca conta > o que ele sente nessa cena > por que isso é comum e não é culpa dele > um passo pequeno para aliviar > chamada. Não invente história de quem fala. Use "imagina que você...". Não peça comentário sobre a experiência, a chamada é só a dos DADOS.':'CONEXÃO: a cena que o público vive e quase nunca conta > o que ele sente nessa cena > por que isso é comum e não é culpa dele > um passo pequeno para aliviar > convite para ele contar a própria experiência. Não invente história de quem fala. Use "imagina que você...".'),
+    demo:'DEMONSTRAÇÃO: abra com o resultado, por exemplo "Olha o que [produto] faz com uma frase minha" > o que eu faço, passo a passo na tela > o que aparece > para quem serve > chamada. Use SÓ passos e funções que estão em "O que eu vendo". Não invente passo (como escolher entre versões), não dê dica solta e não explique o assunto. Só mostre o produto funcionando.'
   };
   const usar={comercial:['dica','erro'],educativo:['passos','pergunta'],autoridade:['crenca','erro','contraste'],conexao:['conexao'],demonstracao:['demo']}[obj];
   const chamada={
-    comercial:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro. Diga o que é esse item em uma frase simples, como alguém de fora entenderia.',
+    comercial:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro. Diga o que é esse item em uma frase simples, como alguém de fora entenderia, usando pelo menos 2 coisas que ele faz, exatamente como estão em "O que eu vendo". Não encurte para uma só.',
     demonstracao:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, diga para quem o produto serve. Fale de UM só item do que eu vendo e diga o que ele é em uma frase simples.',
-    educativo:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'peça para salvar e me seguir para o próximo passo.',
-    autoridade:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'convide para me seguir e diga que assunto ela vai ver comigo.',
-    conexao:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'convide a pessoa a contar nos comentários a própria experiência e a me seguir.'
+    educativo:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, e em até 10 palavras o que é o produto, com UMA função só (por exemplo, o link do Nome, o app que cria roteiros). A frase da chamada tem no máximo 14 palavras. Use só UMA chamada, não peça também outra coisa. Não venda nada além disso.':'peça para salvar e me seguir para o próximo passo.',
+    autoridade:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, e em até 10 palavras o que é o produto, com UMA função só (por exemplo, o link do Nome, o app que cria roteiros). A frase da chamada tem no máximo 14 palavras. Use só UMA chamada, não peça também outra coisa. Não venda nada além disso.':'convide para me seguir e diga que assunto ela vai ver comigo.',
+    conexao:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, e em até 10 palavras o que é o produto, com UMA função só (por exemplo, o link do Nome, o app que cria roteiros). A frase da chamada tem no máximo 14 palavras. Use só UMA chamada, não peça também outra coisa. Não venda nada além disso.':'convide a pessoa a contar nos comentários a própria experiência e a me seguir.'
   }[obj];
   const comercial=obj==='comercial';
   const EXEMPLOS={
@@ -1169,6 +1169,8 @@ comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaga
 '- Seja concreto. Cada frase traz uma ação, uma cena ou uma regra. Nada de frase de enchimento que repete a anterior.',
 '- Quando houver lista, use "Primeiro", "Segundo", "Terceiro" (ou "Passo um", "Passo dois"), cada item com uma ação específica. No máximo 3 itens.',
 '- Não repita a mesma palavra em frases seguidas. Confira a gramática antes de responder.',
+'- Se "O que eu vendo" usar termo de marketing (como gancho, CTA, funil, copy), troque por palavra comum (gancho vira "frase de abertura").',
+'- Descreva só o que está nos DADOS. Não invente onde as coisas aparecem na tela, quantidades, nomes de botões nem passos.',
 '- A segunda frase NÃO responde ao gancho. Ela mostra a cena ou aprofunda a dor.',
 '- O NICHO é a área de quem fala, não o assunto do conteúdo. O assunto é o TEMA. Não explique o nicho em geral, a menos que o tema peça.',
 '- O PRODUTO está nos DADOS, em "O que eu vendo". Se citar mais de um, use só o que mais combina com o tema. Diga o que ele faz com as palavras dos DADOS. Não invente função, preço nem resultado.',
@@ -1181,7 +1183,7 @@ comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaga
 '3. Crie 5 ganchos diferentes e escolha o que mais faria esse público parar.',
 '4. Escreva as falas.',
 '5. Releia como um espectador apressado. Corte o que repete, o que é óbvio e o que soa como texto de empresa.',
-'6. Confira antes de responder: abre pela dor? Soa como fala? Explica o que é o produto em uma frase simples? Tem algo inventado? A última frase é a chamada? Se algo falhar, corrija.',
+'6. Confira antes de responder: o gancho tem até 12 palavras? Alguma frase passa de 14? A chamada tem até 14? Abre pela dor? Soa como fala? Explica o que é o produto em uma frase simples? Tem algo inventado? A última frase é a chamada? Se algo falhar, corrija.',
 ...(EXEMPLOS[obj]||[]),
 '','GANCHO (a primeira frase)',
 '- Até 12 palavras, fácil de falar.',
@@ -1193,7 +1195,7 @@ comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaga
 '- Proibido: conselho, definição, "você já pensou", "tem um detalhe importante", "você sabia que", "neste vídeo", "o segredo que ninguém conta".',
 '','FALAS',
 '- De 9 a 14 frases, o que dá de 30 a 50 segundos.',
-'- Cada frase tem até 14 palavras, cabe em uma respiração e puxa a próxima.',
+'- Cada frase tem até 14 palavras, cabe em uma respiração e puxa a próxima. A frase que explica o produto pode ter até 18.',
 '- Fale com UMA pessoa, usando "você", como numa conversa.',
 '- Responda de verdade ao tema, com uma orientação específica que só quem é da área daria.',
 '- Dê a orientação uma vez só. Não repita com outras palavras.',
