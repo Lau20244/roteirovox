@@ -380,6 +380,15 @@ if(parte==='voz'){
         <label for="gNichoOutro" id="gNichoOutroWrap" hidden>Qual é o seu nicho?
           <input id="gNichoOutro" type="text" placeholder="Ex.: fonoaudióloga">
         </label>
+        <label for="gObj">Tipo de conteúdo
+          <select id="gObj">
+            <option value="comercial" selected>Comercial: leva a pessoa a comprar ou chamar</option>
+            <option value="educativo">Educativo: ensina um passo</option>
+            <option value="autoridade">Autoridade: mostra que você entende do assunto</option>
+            <option value="conexao">Conexão: a pessoa se reconhece em você</option>
+            <option value="demonstracao">Demonstração: mostra o produto funcionando</option>
+          </select>
+        </label>
         <label for="gPublico" class="wide">Para quem é o conteúdo
           <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
           <small class="hint">Quem você quer que assista. Quanto mais claro, melhor o roteiro.</small>
@@ -400,13 +409,6 @@ if(parte==='voz'){
         </div>
         <details class="wide" id="maisOpc" style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Mais opções (se quiser)</summary>
           <div style="display:grid;gap:12px;margin-top:8px">
-          <label for="gObj">O que o conteúdo deve fazer
-          <select id="gObj">
-            <option value="vender" selected>Vender (levar a pessoa a agir)</option>
-            <option value="atrair">Atrair seguidores</option>
-            <option value="ensinar">Ensinar um passo a passo</option>
-          </select>
-        </label>
         <label for="gTom">Tom
           <select id="gTom">
             <option>acolhedor e direto</option><option>firme e objetivo</option><option>leve e bem-humorado</option><option>didático e técnico</option>
@@ -432,7 +434,6 @@ if(parte==='voz'){
         <div class="out-box"><p class="out-t">1 · Texto da tela</p><p class="small gen-note">Escreva no vídeo, no começo.</p><p id="outTela" class="out-v"></p><button type="button" class="ghost" data-copy="outTela">Copiar texto da tela</button></div>
         <div class="out-box"><p class="out-t">2 · Roteiro para gravar</p><p class="small gen-note">Já está em "Seu roteiro" logo abaixo e na aba Voz.</p><p id="outFalas" class="out-v"></p><button type="button" class="ghost" data-copy="outFalas">Copiar roteiro</button></div>
         <div class="out-box"><p class="out-t">3 · Legenda</p><p class="small gen-note">Cole na hora de postar.</p><p id="outLegenda" class="out-v"></p><button type="button" class="ghost" data-copy="outLegenda">Copiar legenda</button></div>
-        <div class="out-box" id="outGanchosBox" hidden><p class="out-t">4 · Outros ganchos para testar</p><p class="small gen-note">Toque em um para trocar a primeira frase do roteiro. Não gasta uso de IA.</p><div id="outGanchos"></div></div>
         <div class="gen-actions"><button id="genAgain" type="button" class="ghost">Criar outra versão</button></div>
         <p id="genUso" class="small gen-note" hidden></p>
       </div>
@@ -1108,7 +1109,8 @@ $('srcOwn').onclick=()=>pick('own');
 /* ---------- Formulário ---------- */
 const fields=['gNicho','gNichoOutro','gObj','gTom','gPublico','gVende','gTema','gPalavra','gRecebe'];
 for(const f of fields){const v=st.get('gen.'+f,null);if(v!==null)$(f).value=v;$(f).addEventListener('input',()=>st.set('gen.'+f,$(f).value));$(f).addEventListener('change',()=>{st.set('gen.'+f,$(f).value);sync()})}
-function sync(){$('gNichoOutroWrap').hidden=$('gNicho').value!=='outro';$('gPalavraWrap').hidden=$('gObj').value!=='vender';$('gRecebeWrap').hidden=$('gObj').value!=='vender'}
+{const o=$('gObj'),ok=[...o.options].map(x=>x.value),mp={vender:'comercial',atrair:'autoridade',ensinar:'educativo'};if(!ok.includes(o.value))o.value=mp[o.value]||'comercial'}
+function sync(){$('gNichoOutroWrap').hidden=$('gNicho').value!=='outro';}
 sync();
 
 function val(id,fallback){const v=$(id).value.trim();return v||fallback}
@@ -1116,38 +1118,44 @@ function buildPrompt(){
   const nicho=$('gNicho').value==='outro'?val('gNichoOutro','[seu nicho]'):$('gNicho').value;
   const obj=$('gObj').value;
   const palavra=val('gPalavra','').toUpperCase();
+  const usaCta=obj==='comercial'||obj==='demonstracao'||!!palavra;
   const dados=[
     'Nicho: '+nicho,
     'Público: '+val('gPublico','[descreva quem é o seu cliente]'),
     'O que eu vendo: '+val('gVende','[o seu serviço ou produto]'),
     'Tema: '+val('gTema','[o assunto do vídeo]'),
-    'Objetivo: '+({vender:'vender',atrair:'atrair seguidores',ensinar:'ensinar um passo a passo'}[obj]),
-    obj==='vender'?'O que a pessoa recebe ao comentar: '+val('gRecebe','não informado. Prometa só que eu respondo no direct. Não ofereça mais nada'):null,
+    'Tipo de conteúdo: '+({comercial:'comercial (levar a pessoa a comprar ou chamar)',educativo:'educativo (ensinar um passo)',autoridade:'autoridade (mostrar que eu entendo do assunto)',conexao:'conexão (a pessoa se reconhece em mim)',demonstracao:'demonstração (mostrar o produto funcionando)'}[obj]),
+    usaCta?'O que a pessoa recebe ao comentar: '+val('gRecebe','não informado. Prometa só que eu respondo no direct. Não ofereça mais nada'):null,
     'Tom: '+$('gTom').value
   ].filter(Boolean).join('\n');
-  const cta=palavra?'comenta '+palavra:'comenta [crie uma palavra curta ligada ao tema]';
+  const ctaTxt=palavra?'comenta '+palavra:'comenta [crie uma palavra curta ligada ao tema]';
   const ESTRUTURAS={
     pergunta:'PERGUNTA DO CLIENTE: a dúvida como ele falaria > por que quase todo mundo erra nisso > a resposta clara > o que fazer na prática > chamada.',
     erro:'ERRO ESCONDIDO: a cena do dia a dia > o erro que ele não percebe > o que esse erro causa > o jeito certo > chamada.',
     dica:'DICA PRONTA COM VIRADA: uma dica que dá para usar hoje > o que muda quando ele usa > "só que isso resolve só uma parte" > o que ainda falta, ligado ao que eu vendo > chamada.',
     contraste:'ANTES E DEPOIS: como ele faz hoje > como fica do jeito certo > o que mudou entre um e outro > o primeiro passo > chamada.',
     crenca:'CRENÇA QUEBRADA: o que ele acredita > por que parece verdade > o que acontece de fato > o que fazer no lugar > chamada.',
-    passos:'PASSO A PASSO: o que ele vai conseguir fazer > passo 1 > passo 2 > passo 3 > o erro que estraga tudo > chamada.'
+    passos:'PASSO A PASSO: o que ele vai conseguir fazer > passo 1 > passo 2 > passo 3 > o erro que estraga tudo > chamada.',
+    conexao:'CONEXÃO: a cena que o público vive e quase nunca conta > o que ele sente nessa cena > por que isso é comum e não é culpa dele > um passo pequeno para aliviar > convite para ele contar a própria experiência. Não invente história de quem fala. Use "imagina que você...".',
+    demo:'DEMONSTRAÇÃO: o resultado primeiro > o que eu faço, passo a passo na tela > o que aparece > para quem serve > chamada. Use SÓ o que o produto faz segundo "O que eu vendo". Não invente função.'
   };
-  const usar={vender:['dica','erro'],atrair:['pergunta','erro','contraste','crenca'],ensinar:['passos']}[obj];
+  const usar={comercial:['dica','erro'],educativo:['passos','pergunta'],autoridade:['crenca','erro','contraste'],conexao:['conexao'],demonstracao:['demo']}[obj];
   const chamada={
-    vender:'peça "'+cta+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro. Diga o que é esse item em uma frase simples, como alguém de fora entenderia.',
-    atrair:'convide para me seguir e diga o que ela vai aprender comigo.',
-    ensinar:'peça para salvar o vídeo e me seguir para o próximo passo.'
+    comercial:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro. Diga o que é esse item em uma frase simples, como alguém de fora entenderia.',
+    demonstracao:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, diga para quem o produto serve. Fale de UM só item do que eu vendo e diga o que ele é em uma frase simples.',
+    educativo:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'peça para salvar e me seguir para o próximo passo.',
+    autoridade:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'convide para me seguir e diga que assunto ela vai ver comigo.',
+    conexao:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'convide a pessoa a contar nos comentários a própria experiência e a me seguir.'
   }[obj];
+  const comercial=obj==='comercial';
   return [
 'Você é o roteirista de conteúdo de um especialista. Seu trabalho é fazer um desconhecido parar, entender, confiar e agir. O texto é falado, em frases curtas, e serve para um Reel, um carrossel (cada frase vira um slide) ou um post.',
 '','DADOS',dados,
 '','COMO O COPYWRITER DE CONTEÚDO TRABALHA',
 '- Dor primeiro, produto depois. Abra pela dor do público ou por algo que contraria o que ele acredita.',
 '- Ensine de verdade, mas só uma parte. A pessoa sai sabendo fazer um primeiro passo.',
-'- O roteiro tem virada: a cena mostra o problema, a dica ajuda, e então aparece o que ainda falta.',
-'- A venda entra como o próximo passo natural. Nunca soa como propaganda.',
+comercial?'- O roteiro tem virada: a cena mostra o problema, a dica ajuda, e então aparece o que ainda falta.':'- O roteiro tem começo, meio e fim: a cena mostra a situação, o meio entrega o que o tipo de conteúdo promete, e o fim fecha com a chamada.',
+comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaganda.':'- Siga o tipo de conteúdo dos DADOS. Só venda se o tipo for comercial ou demonstração.',
 '- Escreva como se fala, não como se escreve. Sem ponto e vírgula, sem dois pontos, sem frase de manual (ex.: "procure exercícios de criação e revisão de conteúdo"). Se você não diria isso a uma amiga tomando café, reescreva.',
 '- A segunda frase NÃO responde ao gancho. Ela mostra a cena ou aprofunda a dor.',
 '- O NICHO é a área de quem fala, não o assunto do conteúdo. O assunto é o TEMA. Não explique o nicho em geral, a menos que o tema peça.',
@@ -1162,7 +1170,7 @@ function buildPrompt(){
 '4. Escreva as falas.',
 '5. Releia como um espectador apressado. Corte o que repete, o que é óbvio e o que soa como texto de empresa.',
 '6. Confira antes de responder: abre pela dor? Soa como fala? Explica o que é o produto em uma frase simples? Tem algo inventado? A última frase é a chamada? Se algo falhar, corrija.',
-'','EXEMPLO DE NÍVEL (outro nicho, objetivo vender). Mostra o ritmo e a virada. NÃO copie as frases:',
+...(comercial?['','EXEMPLO DE NÍVEL (outro nicho, objetivo vender). Mostra o ritmo e a virada. NÃO copie as frases:',
 'Você corta o pão e a balança não mexe?',
 'Imagina a cena. Segunda-feira, café sem pão, orgulho total.',
 'Na quinta, você está comendo bolacha no carro.',
@@ -1173,7 +1181,7 @@ function buildPrompt(){
 'Pense em uma refeição que você consegue repetir amanhã.',
 'Isso já quebra o ciclo da segunda-feira.',
 'Mas o plano inteiro, feito para a sua rotina, é outra conversa.',
-'Comenta PLANO e eu respondo no direct.',
+'Comenta PLANO e eu respondo no direct.']:[]),
 '','GANCHO (a primeira frase)',
 '- Até 12 palavras, fácil de falar.',
 '- O público se reconhece na hora: uma cena, uma dúvida ou uma frase que ele mesmo diria.',
@@ -1246,15 +1254,17 @@ async function criarRoteiro(){
 async function sugerirDuvidas(){
   const nicho=$('gNicho').value==='outro'?val('gNichoOutro',''):$('gNicho').value;
   const pub=val('gPublico',''),vende=val('gVende','');
+  const TIPOS={comercial:'COMERCIAL: dores e erros do público que levam a pessoa a querer o que o especialista vende.',educativo:'EDUCATIVO: coisas que dá para ensinar em um único passo prático.',autoridade:'AUTORIDADE: opiniões firmes, crenças erradas do mercado, tendências e erros comuns, o que quem entende sabe e os outros não.',conexao:'CONEXÃO: situações do dia a dia em que o público se reconhece e se sente compreendido. Sem inventar história de quem fala.',demonstracao:'DEMONSTRAÇÃO: coisas que o produto faz e dá para mostrar na tela, usando SÓ o que está em "O que a pessoa vende". Não invente função.'};
+  const tipo=TIPOS[$('gObj').value]||TIPOS.comercial;
   if(!pub&&!vende){msg('duvMsg','Preencha o público ou o que você vende, para as ideias saírem certeiras.',false);return}
   const b=$('btnDuvidas');b.disabled=true;b.textContent='Pensando nos assuntos…';msg('duvMsg','Isso leva uns 10 a 20 segundos.',true);$('duvLista').hidden=true;
   try{
     const t=window.roteiroVoxToken?await window.roteiroVoxToken():null;
     if(!t){msg('duvMsg','Sua sessão expirou. Saia e entre de novo.',false);return}
     const prompt=['Você é um estrategista de conteúdo. Liste 10 ASSUNTOS de conteúdo em que o cliente se reconhece, ligados ao que o especialista vende.',
-      'Nicho: '+(nicho||'[não informado]'),'Público: '+(pub||'[não informado]'),'O que a pessoa vende: '+(vende||'[não informado]'),'',
+      'Nicho: '+(nicho||'[não informado]'),'Público: '+(pub||'[não informado]'),'O que a pessoa vende: '+(vende||'[não informado]'),'Tipo de conteúdo: '+tipo,'',
       'REGRAS:','- Cada assunto é uma frase curta, até 10 palavras, que NÃO é pergunta. Exemplo: "Por que você trava na hora de gravar".',
-      '- Misture: uma dor do dia a dia, um erro comum, uma crença errada, uma situação em que o cliente se vê.','- Cada assunto rende um Reel, um carrossel ou um post.',
+      '- Os 10 assuntos têm que servir ao TIPO DE CONTEÚDO acima.','- Cada assunto rende um Reel, um carrossel ou um post.',
       '- Fale com o público dos dados. Se o que a pessoa vende é para empresas mas o público é pessoa, fale com a pessoa.',
       '- Nada de termo técnico sem explicar. Sem número, lei ou pesquisa inventados.','- Não escreva que são os mais buscados nem que estão em alta. São ideias suas.','- Os 10 têm que ser diferentes entre si.','',
       'RESPONDA SÓ COM JSON: {"assuntos":["...","...", ... 10 itens]}'].join('\n');
@@ -1284,7 +1294,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const ok
 let ganchosGen=[],falasGen=[];
 const normG=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
 function renderGanchos(){
-  const box=$('outGanchos'),wrap=$('outGanchosBox');box.textContent='';
+  const box=$('outGanchos'),wrap=$('outGanchosBox');if(!box||!wrap)return;box.textContent='';
   const usado=normG(falasGen[0]||'');
   const outros=ganchosGen.filter((g,i,a)=>normG(g)!==usado&&a.findIndex(x=>normG(x)===normG(g))===i);
   wrap.hidden=!outros.length;
