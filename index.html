@@ -367,7 +367,7 @@ if(parte==='voz'){
     </div>
 
     <div id="gen" class="gen" hidden>
-      <p class="gen-step"><b>1</b>Conte sobre o vídeo</p>
+      <p class="gen-step"><b>1</b>Conte sobre o seu conteúdo</p>
       <div class="settings">
         <label for="gNicho">Seu nicho
           <select id="gNicho">
@@ -380,14 +380,7 @@ if(parte==='voz'){
         <label for="gNichoOutro" id="gNichoOutroWrap" hidden>Qual é o seu nicho?
           <input id="gNichoOutro" type="text" placeholder="Ex.: fonoaudióloga">
         </label>
-        <label for="gObj">Objetivo do vídeo
-          <select id="gObj">
-            <option value="vender" selected>Vender (levar a pessoa a agir)</option>
-            <option value="atrair">Atrair seguidores</option>
-            <option value="ensinar">Ensinar um passo a passo</option>
-          </select>
-        </label>
-        <label for="gPublico" class="wide">Para quem é o vídeo
+        <label for="gPublico" class="wide">Para quem é o conteúdo
           <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
           <small class="hint">Quem você quer que assista. Quanto mais claro, melhor o roteiro.</small>
         </label>
@@ -395,18 +388,25 @@ if(parte==='voz'){
           <input id="gVende" type="text" placeholder="Ex.: clareamento a laser no consultório">
           <small class="hint">Seu serviço, curso ou produto.</small>
         </label>
-        <label for="gTema" class="wide">Sobre o que é este vídeo?
+        <label for="gTema" class="wide">Sobre o que você quer falar?
           <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
-          <small class="hint">O assunto que você vai falar neste vídeo.</small>
+          <small class="hint">O assunto. Não precisa escrever o gancho nem a pergunta, a IA cria.</small>
         </label>
         <div class="wide" id="duvBox">
           <button type="button" class="ghost" id="btnDuvidas">Não sei sobre o que falar</button>
-          <small class="hint" style="display:block;margin-top:6px">A IA sugere 10 dúvidas que clientes do seu nicho costumam ter. São ideias da IA, não uma pesquisa do que está em alta. Gasta 1 uso de IA.</small>
+          <small class="hint" style="display:block;margin-top:6px">A IA sugere 10 assuntos em que seu cliente se reconhece. São ideias da IA, não uma pesquisa do que está em alta. Gasta 1 uso de IA.</small>
           <p id="duvMsg" hidden></p>
           <div id="duvLista" hidden></div>
         </div>
         <details class="wide" id="maisOpc" style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Mais opções (se quiser)</summary>
           <div style="display:grid;gap:12px;margin-top:8px">
+          <label for="gObj">O que o conteúdo deve fazer
+          <select id="gObj">
+            <option value="vender" selected>Vender (levar a pessoa a agir)</option>
+            <option value="atrair">Atrair seguidores</option>
+            <option value="ensinar">Ensinar um passo a passo</option>
+          </select>
+        </label>
         <label for="gTom">Tom
           <select id="gTom">
             <option>acolhedor e direto</option><option>firme e objetivo</option><option>leve e bem-humorado</option><option>didático e técnico</option>
@@ -1141,7 +1141,7 @@ function buildPrompt(){
     ensinar:'peça para salvar o vídeo e me seguir para o próximo passo.'
   }[obj];
   return [
-'Você é o roteirista de Reels de um especialista. Seu trabalho é fazer um desconhecido parar, entender, confiar e agir. Vou gravar falando para a câmera.',
+'Você é o roteirista de conteúdo de um especialista. Seu trabalho é fazer um desconhecido parar, entender, confiar e agir. O texto é falado, em frases curtas, e serve para um Reel, um carrossel (cada frase vira um slide) ou um post.',
 '','DADOS',dados,
 '','COMO O COPYWRITER DE CONTEÚDO TRABALHA',
 '- Dor primeiro, produto depois. Abra pela dor do público ou por algo que contraria o que ele acredita.',
@@ -1150,6 +1150,7 @@ function buildPrompt(){
 '- A venda entra como o próximo passo natural. Nunca soa como propaganda.',
 '- Escreva como se fala, não como se escreve. Sem ponto e vírgula, sem dois pontos, sem frase de manual (ex.: "procure exercícios de criação e revisão de conteúdo"). Se você não diria isso a uma amiga tomando café, reescreva.',
 '- A segunda frase NÃO responde ao gancho. Ela mostra a cena ou aprofunda a dor.',
+'- O TEMA é o assunto, não o gancho. Não responda ao tema como se fosse uma pergunta. Crie o gancho a partir da dor do público e entre no assunto pela cena.',
 '','PENSE NESTA ORDEM',
 '1. Qual é a dúvida ou o incômodo real desse público sobre o tema, com as palavras que ele usaria numa conversa?',
 '2. Qual estrutura conta melhor esse tema?',...usar.map(k=>'   - '+ESTRUTURAS[k]),
@@ -1196,9 +1197,9 @@ function buildPrompt(){
 '','RESPONDA SÓ COM JSON, com estas chaves, nesta ordem:',
 '- "estrutura": o nome da estrutura escolhida.',
 '- "ganchos": lista com os 5 ganchos.',
-'- "tela": texto para o começo do vídeo, até 6 palavras. Tem que combinar com o assunto das falas. Faz sentido sem som, provoca curiosidade, não repete o gancho e não entrega a resposta.',
+'- "tela": texto curto para a capa ou o começo do conteúdo, até 6 palavras. Tem que combinar com o assunto das falas. Faz sentido sem som, provoca curiosidade, não repete o gancho e não entrega a resposta.',
 '- "falas": lista com as frases que eu falo, uma por item. A primeira é o gancho escolhido. Sem títulos, sem marcações e sem o nome das partes.',
-'- "legenda": uma linha que prende, um parágrafo curto que ajuda quem só lê e a mesma chamada do vídeo.'
+'- "legenda": uma linha que prende, um parágrafo curto que ajuda quem só lê e a mesma chamada.'
   ].join('\n');
 }
 async function copy(t){
@@ -1213,7 +1214,7 @@ function falasDe(raw){let t=raw.replace(/\r/g,'');const m=t.match(/=+\s*FALAS\s*
   return {found:!!m,text:t.split('\n').map(l=>l.replace(/^\s*(?:[-*•>]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').replace(/^["“”]|["“”]$/g,'').trim()).filter(l=>l&&!/^=+/.test(l)).join('\n')}}
 const MOTOR_URL='https://gbhufykacmacvkhcsqxu.supabase.co/functions/v1/motor-ia',MOTOR_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
 async function criarRoteiro(){
-  if(!val('gTema','')){msg('genIAMsg','Preencha sobre o que é este vídeo.',false);$('gTema').focus();return}
+  if(!val('gTema','')){msg('genIAMsg','Preencha sobre o que você quer falar.',false);$('gTema').focus();return}
   const b=$('genIA'),b2=$('genAgain');b.disabled=true;if(b2)b2.disabled=true;b.textContent='Criando seu roteiro…';msg('genIAMsg','Isso leva uns 10 a 20 segundos.',true);
   try{
     const t=window.roteiroVoxToken?await window.roteiroVoxToken():null;
@@ -1242,29 +1243,30 @@ async function sugerirDuvidas(){
   const nicho=$('gNicho').value==='outro'?val('gNichoOutro',''):$('gNicho').value;
   const pub=val('gPublico',''),vende=val('gVende','');
   if(!pub&&!vende){msg('duvMsg','Preencha o público ou o que você vende, para as ideias saírem certeiras.',false);return}
-  const b=$('btnDuvidas');b.disabled=true;b.textContent='Pensando nas dúvidas…';msg('duvMsg','Isso leva uns 10 a 20 segundos.',true);$('duvLista').hidden=true;
+  const b=$('btnDuvidas');b.disabled=true;b.textContent='Pensando nos assuntos…';msg('duvMsg','Isso leva uns 10 a 20 segundos.',true);$('duvLista').hidden=true;
   try{
     const t=window.roteiroVoxToken?await window.roteiroVoxToken():null;
     if(!t){msg('duvMsg','Sua sessão expirou. Saia e entre de novo.',false);return}
-    const prompt=['Você é um estrategista de conteúdo. Liste 10 dúvidas que um cliente real tem ANTES de comprar ou contratar.',
+    const prompt=['Você é um estrategista de conteúdo. Liste 10 ASSUNTOS de conteúdo em que o cliente se reconhece, ligados ao que o especialista vende.',
       'Nicho: '+(nicho||'[não informado]'),'Público: '+(pub||'[não informado]'),'O que a pessoa vende: '+(vende||'[não informado]'),'',
-      'REGRAS:','- Escreva cada dúvida do jeito que o CLIENTE fala, em português simples, como pergunta ou frase curta (até 14 palavras).',
-      '- Cada dúvida tem que dar um vídeo de 30 a 40 segundos.','- Nada de termo técnico sem explicar. Sem número, lei ou pesquisa inventados.',
-      '- Não escreva que são as mais buscadas nem que estão em alta. São ideias suas.','- As 10 dúvidas têm que ser diferentes entre si.','',
-      'RESPONDA SÓ COM JSON: {"duvidas":["...","...", ... 10 itens]}'].join('\n');
+      'REGRAS:','- Cada assunto é uma frase curta, até 10 palavras, que NÃO é pergunta. Exemplo: "Por que você trava na hora de gravar".',
+      '- Misture: uma dor do dia a dia, um erro comum, uma crença errada, uma situação em que o cliente se vê.','- Cada assunto rende um Reel, um carrossel ou um post.',
+      '- Fale com o público dos dados. Se o que a pessoa vende é para empresas mas o público é pessoa, fale com a pessoa.',
+      '- Nada de termo técnico sem explicar. Sem número, lei ou pesquisa inventados.','- Não escreva que são os mais buscados nem que estão em alta. São ideias suas.','- Os 10 têm que ser diferentes entre si.','',
+      'RESPONDA SÓ COM JSON: {"assuntos":["...","...", ... 10 itens]}'].join('\n');
     const r=await fetch(MOTOR_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:MOTOR_KEY},body:JSON.stringify({acao:'texto',prompt,json:true})});
     let d={};try{d=await r.json()}catch(_){}
     if(r.status===429){msg('duvMsg','Você usou os '+(d.limite||'')+' usos de IA do seu plano neste mês. No dia 1º libera de novo.',false);return}
     if(r.status===403){msg('duvMsg','Sua assinatura não está ativa.',false);return}
     if(!r.ok||!d.texto){msg('duvMsg','A IA não respondeu agora. Tente de novo em instantes.',false);return}
     let o=null;try{o=JSON.parse(d.texto)}catch(_){}
-    const lista=(o&&Array.isArray(o.duvidas)?o.duvidas:[]).map(x=>String(x).replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').trim()).filter(Boolean).slice(0,10);
+    const lista=(o&&Array.isArray(o.assuntos)?o.assuntos:(o&&Array.isArray(o.duvidas)?o.duvidas:[])).map(x=>String(x).replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').trim()).filter(Boolean).slice(0,10);
     if(!lista.length){msg('duvMsg','A IA respondeu fora do formato. Toque de novo.',false);return}
     const box=$('duvLista');box.textContent='';
     lista.forEach(x=>{const bt=document.createElement('button');bt.type='button';bt.className='ghost';bt.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;white-space:normal';bt.textContent=x;
-      bt.onclick=()=>{const g=$('gTema');g.value=x;g.dispatchEvent(new Event('input',{bubbles:true}));msg('duvMsg','Tema preenchido: "'+x+'". Quer outro? Toque em outra dúvida.',true);g.scrollIntoView({behavior:'smooth',block:'center'})};
+      bt.onclick=()=>{const g=$('gTema');g.value=x;g.dispatchEvent(new Event('input',{bubbles:true}));msg('duvMsg','Tema preenchido: "'+x+'". Quer outro? Toque em outro assunto.',true);g.scrollIntoView({behavior:'smooth',block:'center'})};
       box.appendChild(bt)});
-    box.hidden=false;msg('duvMsg','Toque na dúvida que você quer virar vídeo. Ela preenche o tema.',true);
+    box.hidden=false;msg('duvMsg','Toque no assunto que você quer usar. Ele preenche o tema.',true);
     if(d.usados!=null&&d.limite){const f=d.limite-d.usados,u=$('genUso');u.hidden=false;u.textContent='Você usou '+d.usados+' de '+d.limite+' usos de IA este mês.'+(f<=Math.ceil(d.limite*0.1)?' Restam só '+f+'. No dia 1º renova.':'')}
   }catch(_){msg('duvMsg','Sem conexão. Confira a internet e tente de novo.',false)}
   finally{b.disabled=false;b.textContent='Não sei sobre o que falar'}
