@@ -401,6 +401,7 @@ if(parte==='voz'){
           <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
           <small class="hint">O assunto. Não precisa escrever o gancho nem a pergunta, a IA cria.</small>
         </label>
+        <div class="wide" id="exTema"><small class="hint" style="display:block">Exemplos para este tipo. Toque para usar (não gasta IA):</small><div id="exTemaLista"></div></div>
         <div class="wide" id="duvBox">
           <button type="button" class="ghost" id="btnDuvidas">Não sei sobre o que falar</button>
           <small class="hint" style="display:block;margin-top:6px">A IA sugere 10 assuntos em que seu cliente se reconhece. São ideias da IA, não uma pesquisa do que está em alta. Gasta 1 uso de IA.</small>
@@ -1148,6 +1149,13 @@ function buildPrompt(){
     conexao:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Não venda nada além disso.':'convide a pessoa a contar nos comentários a própria experiência e a me seguir.'
   }[obj];
   const comercial=obj==='comercial';
+  const EXEMPLOS={
+    comercial:['','EXEMPLO DE NÍVEL (outro nicho, tipo comercial). Mostra o ritmo, a firmeza e o fechamento. NÃO copie as frases:',...['Você corta o pão e a balança não mexe?','Imagina a cena. Segunda-feira, café sem pão, orgulho total.','Na quinta, você está comendo bolacha no carro.','O problema não é o pão.','É que cortar uma coisa só não monta uma rotina.','Sem rotina, o corpo pede de volta o que você tirou.','Comece pelo que entra no prato, não pelo que sai.','Pense em uma refeição que você consegue repetir amanhã.','Isso já quebra o ciclo da segunda-feira.','Mas o plano inteiro, feito para a sua rotina, é outra conversa.','Comenta PLANO e eu respondo no direct.']],
+    educativo:['','EXEMPLO DE NÍVEL (outro nicho, tipo educativo). Mostra o ritmo, a firmeza e o fechamento. NÃO copie as frases:',...['Você quer treinar em casa e nunca sabe por onde começar?','Imagina o tapete aberto e você olhando para ele sem saber o que fazer.','O problema não é falta de vontade.','É não ter um começo pequeno o bastante.','Passo um. Escolha um horário fixo de dez minutos.','Passo dois. Faça só três movimentos que você já conhece.','Passo três. Termine antes de cansar, para querer voltar amanhã.','O erro que estraga tudo é começar com uma hora de treino.','Salva esse vídeo para fazer o primeiro passo hoje.','Me segue para o próximo passo.']],
+    autoridade:['','EXEMPLO DE NÍVEL (outro nicho, tipo autoridade). Mostra o ritmo, a firmeza e o fechamento. NÃO copie as frases:',...['Quase todo dono de negócio mistura a conta pessoal com a da empresa.','Imagina pagar o mercado e o aluguel do ponto no mesmo cartão.','Isso não é descuido. É costume.','Mas é o costume que mais bagunça o seu lucro.','Primeiro, abra uma conta só da empresa.','Segundo, pague a si mesmo um valor fixo todo mês.','Terceiro, anote toda entrada e toda saída no mesmo dia.','Quem faz isso sabe quanto sobra de verdade.','Salva esse vídeo para organizar as suas contas hoje.','Se isso parece com o seu negócio, me segue aqui.']],
+    conexao:['','EXEMPLO DE NÍVEL (outro nicho, tipo conexão). Mostra o ritmo, a firmeza e o fechamento. NÃO copie as frases:',...['O dia acaba e a sensação é que você não fez o bastante.','Imagina a lista de tarefas riscada e, mesmo assim, um peso no peito.','Isso é mais comum do que parece.','Quem se cobra assim quase nunca olha para o que já fez.','A cobrança vira um barulho que não deixa descansar.','Hoje, antes de dormir, escreva uma coisa que você fez bem.','Só uma, pequena e verdadeira.','Isso não resolve tudo, mas muda o jeito como você fala consigo.','Me conta nos comentários como é o seu fim de dia.']],
+    demonstracao:['','EXEMPLO DE NÍVEL (outro nicho, tipo demonstração (o produto do exemplo é inventado)). Mostra o ritmo, a firmeza e o fechamento. NÃO copie as frases:',...['Olha o que o Planejar faz com uma frase minha.','Eu digito jantares rápidos para a semana.','Toco em Montar cardápio.','Na tela aparece o cardápio de cinco dias.','Embaixo, a lista de compras já vem separada por corredor.','Se não gosto de um prato, toco nele e troco.','Serve para quem chega em casa sem ideia do que cozinhar.','Comenta PLANEJAR e eu respondo no direct.']]
+  };
   return [
 'Você é o roteirista de conteúdo de um especialista. Seu trabalho é fazer um desconhecido parar, entender, confiar e agir. O texto é falado, em frases curtas, e serve para um Reel, um carrossel (cada frase vira um slide) ou um post.',
 '','DADOS',dados,
@@ -1157,6 +1165,10 @@ function buildPrompt(){
 comercial?'- O roteiro tem virada: a cena mostra o problema, a dica ajuda, e então aparece o que ainda falta.':'- O roteiro tem começo, meio e fim: a cena mostra a situação, o meio entrega o que o tipo de conteúdo promete, e o fim fecha com a chamada.',
 comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaganda.':'- Siga o tipo de conteúdo dos DADOS. Só venda se o tipo for comercial ou demonstração.',
 '- Escreva como se fala, não como se escreve. Sem ponto e vírgula, sem dois pontos, sem frase de manual (ex.: "procure exercícios de criação e revisão de conteúdo"). Se você não diria isso a uma amiga tomando café, reescreva.',
+'- Fale com firmeza de especialista. Afirmações diretas. Proibido "muitas vezes", "às vezes", "talvez", "pode ser que".',
+'- Seja concreto. Cada frase traz uma ação, uma cena ou uma regra. Nada de frase de enchimento que repete a anterior.',
+'- Quando houver lista, use "Primeiro", "Segundo", "Terceiro" (ou "Passo um", "Passo dois"), cada item com uma ação específica. No máximo 3 itens.',
+'- Não repita a mesma palavra em frases seguidas. Confira a gramática antes de responder.',
 '- A segunda frase NÃO responde ao gancho. Ela mostra a cena ou aprofunda a dor.',
 '- O NICHO é a área de quem fala, não o assunto do conteúdo. O assunto é o TEMA. Não explique o nicho em geral, a menos que o tema peça.',
 '- O PRODUTO está nos DADOS, em "O que eu vendo". Se citar mais de um, use só o que mais combina com o tema. Diga o que ele faz com as palavras dos DADOS. Não invente função, preço nem resultado.',
@@ -1170,18 +1182,7 @@ comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaga
 '4. Escreva as falas.',
 '5. Releia como um espectador apressado. Corte o que repete, o que é óbvio e o que soa como texto de empresa.',
 '6. Confira antes de responder: abre pela dor? Soa como fala? Explica o que é o produto em uma frase simples? Tem algo inventado? A última frase é a chamada? Se algo falhar, corrija.',
-...(comercial?['','EXEMPLO DE NÍVEL (outro nicho, objetivo vender). Mostra o ritmo e a virada. NÃO copie as frases:',
-'Você corta o pão e a balança não mexe?',
-'Imagina a cena. Segunda-feira, café sem pão, orgulho total.',
-'Na quinta, você está comendo bolacha no carro.',
-'O problema não é o pão.',
-'É que cortar uma coisa só não monta uma rotina.',
-'Sem rotina, o corpo pede de volta o que você tirou.',
-'Comece pelo que entra no prato, não pelo que sai.',
-'Pense em uma refeição que você consegue repetir amanhã.',
-'Isso já quebra o ciclo da segunda-feira.',
-'Mas o plano inteiro, feito para a sua rotina, é outra conversa.',
-'Comenta PLANO e eu respondo no direct.']:[]),
+...(EXEMPLOS[obj]||[]),
 '','GANCHO (a primeira frase)',
 '- Até 12 palavras, fácil de falar.',
 '- O público se reconhece na hora: uma cena, uma dúvida ou uma frase que ele mesmo diria.',
@@ -1286,6 +1287,23 @@ async function sugerirDuvidas(){
   finally{b.disabled=false;b.textContent='Não sei sobre o que falar'}
 }
 $('btnDuvidas').onclick=sugerirDuvidas;
+/* ---------- Exemplos de tema por tipo (fixos, sem IA) ---------- */
+const TEMAS_EX={
+  comercial:['O erro mais comum de quem tenta resolver isso sozinho','O que ninguém conta antes de escolher {prod}','Por que tanta gente adia resolver isso'],
+  educativo:['Um passo simples para começar em {nicho} hoje','O erro que estraga o resultado em {nicho}','Como fazer a primeira coisa certa em {nicho}'],
+  autoridade:['Por que quase todo mundo erra em {nicho}','O que mudou em {nicho} e quase ninguém percebeu','Uma opinião firme sobre {nicho} que muita gente não vai gostar'],
+  conexao:['A sensação que quase todo mundo tem e ninguém conta','O dia em que parece que nada dá certo','Por que você se cobra tanto nisso'],
+  demonstracao:['Mostrando {prod} na tela, passo a passo','O que eu faço, passo a passo, usando {prod}','Do zero ao primeiro resultado com {prod}']
+};
+function renderExTemas(){
+  const nicho=($('gNicho').value==='outro'?val('gNichoOutro',''):$('gNicho').value).toLowerCase()||'o seu assunto';
+  const prod=(val('gVende','').split(/[:\u2014\-,]/)[0].trim().slice(0,40))||'o seu produto';
+  const lista=TEMAS_EX[$('gObj').value]||TEMAS_EX.comercial,box=$('exTemaLista');box.textContent='';
+  lista.forEach(t=>{const x=t.replace(/\{nicho\}/g,nicho).replace(/\{prod\}/g,prod);const b=document.createElement('button');b.type='button';b.className='ghost';b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;white-space:normal';b.textContent=x;
+    b.onclick=()=>{const g=$('gTema');g.value=x;g.dispatchEvent(new Event('input',{bubbles:true}))};box.appendChild(b)});
+}
+['gObj','gNicho','gNichoOutro','gVende'].forEach(i=>{$(i).addEventListener('change',renderExTemas);$(i).addEventListener('input',renderExTemas)});
+window.addEventListener('storage',renderExTemas);renderExTemas();
 $('genIA').onclick=criarRoteiro;
 $('genAgain').onclick=criarRoteiro;
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const ok=await copy($(b.dataset.copy).textContent);const o=b.textContent;b.textContent=ok?'Copiado ✓':'Selecione e copie';setTimeout(()=>b.textContent=o,1800)});
