@@ -404,8 +404,18 @@ if(parte==='voz'){
           <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
           <small class="hint">O assunto que você vai falar neste vídeo.</small>
         </label>
+        <div class="wide" id="duvBox">
+          <button type="button" class="ghost" id="btnDuvidas">Não sei sobre o que falar</button>
+          <small class="hint" style="display:block;margin-top:6px">A IA sugere 10 dúvidas que clientes do seu nicho costumam ter. São ideias da IA, não uma pesquisa do que está em alta. Gasta 1 uso de IA.</small>
+          <p id="duvMsg" hidden></p>
+          <div id="duvLista" hidden></div>
+        </div>
         <label for="gPalavra" id="gPalavraWrap">Palavra para comentar
           <input id="gPalavra" type="text" placeholder="Ex.: SORRISO">
+        </label>
+        <label for="gRecebe" id="gRecebeWrap" class="wide">O que a pessoa recebe ao comentar
+          <input id="gRecebe" type="text" placeholder="Ex.: um vídeo mostrando como funciona">
+          <small class="hint">O que você vai mandar no direct. A IA só promete isso no roteiro.</small>
         </label>
       </div>
 
@@ -418,6 +428,7 @@ if(parte==='voz'){
         <div class="out-box"><p class="out-t">1 · Texto da tela</p><p class="small gen-note">Escreva no vídeo, no começo.</p><p id="outTela" class="out-v"></p><button type="button" class="ghost" data-copy="outTela">Copiar texto da tela</button></div>
         <div class="out-box"><p class="out-t">2 · Roteiro para gravar</p><p class="small gen-note">Já está em "Seu roteiro" logo abaixo e na aba Voz.</p><p id="outFalas" class="out-v"></p><button type="button" class="ghost" data-copy="outFalas">Copiar roteiro</button></div>
         <div class="out-box"><p class="out-t">3 · Legenda</p><p class="small gen-note">Cole na hora de postar.</p><p id="outLegenda" class="out-v"></p><button type="button" class="ghost" data-copy="outLegenda">Copiar legenda</button></div>
+        <div class="out-box" id="outGanchosBox" hidden><p class="out-t">4 · Outros ganchos para testar</p><p class="small gen-note">Toque em um para trocar a primeira frase do roteiro. Não gasta uso de IA.</p><div id="outGanchos"></div></div>
         <div class="gen-actions"><button id="genAgain" type="button" class="ghost">Criar outra versão</button></div>
         <p id="genUso" class="small gen-note" hidden></p>
       </div>
@@ -1091,9 +1102,9 @@ $('srcGen').onclick=()=>pick('gen');
 $('srcOwn').onclick=()=>pick('own');
 
 /* ---------- Formulário ---------- */
-const fields=['gNicho','gNichoOutro','gObj','gTom','gPublico','gVende','gTema','gPalavra'];
+const fields=['gNicho','gNichoOutro','gObj','gTom','gPublico','gVende','gTema','gPalavra','gRecebe'];
 for(const f of fields){const v=st.get('gen.'+f,null);if(v!==null)$(f).value=v;$(f).addEventListener('input',()=>st.set('gen.'+f,$(f).value));$(f).addEventListener('change',()=>{st.set('gen.'+f,$(f).value);sync()})}
-function sync(){$('gNichoOutroWrap').hidden=$('gNicho').value!=='outro';$('gPalavraWrap').hidden=$('gObj').value!=='vender'}
+function sync(){$('gNichoOutroWrap').hidden=$('gNicho').value!=='outro';$('gPalavraWrap').hidden=$('gObj').value!=='vender';$('gRecebeWrap').hidden=$('gObj').value!=='vender'}
 sync();
 
 function val(id,fallback){const v=$(id).value.trim();return v||fallback}
@@ -1106,32 +1117,62 @@ function buildPrompt(){
     'Público: '+val('gPublico','[descreva quem é o seu cliente]'),
     'O que eu vendo: '+val('gVende','[o seu serviço ou produto]'),
     'Tema: '+val('gTema','[o assunto do vídeo]'),
-    'Objetivo: '+({vender:'vender',atrair:'atrair seguidores',ensinar:'ensinar'}[obj]),
-    obj==='vender'?'Ação que eu quero: '+(palavra?'comentar a palavra '+palavra:'comentar uma palavra-chave (sugira uma curta)'):null,
+    'Objetivo: '+({vender:'vender',atrair:'atrair seguidores',ensinar:'ensinar um passo a passo'}[obj]),
+    obj==='vender'?'O que a pessoa recebe ao comentar: '+val('gRecebe','uma explicação minha no direct'):null,
     'Tom: '+$('gTom').value
   ].filter(Boolean).join('\n');
-  const cta=palavra?'"comenta '+palavra+' que eu te explico"':'"comenta [PALAVRA] que eu te explico"';
-  const estrutura={
-    vender:['- DOR: o problema como o público sente, com as palavras dele.','- ERRO: o que ele tenta hoje e por que não resolve.','- VIRADA: o que realmente resolve, mostrando que eu entendo do assunto.','- PROVA: uma explicação simples ou um exemplo que deixa claro que funciona.','- CHAMADA: diga exatamente o que fazer ('+cta+') e o que a pessoa ganha ao fazer.'],
-    atrair:['- DOR OU CURIOSIDADE: algo que o público vive e nunca parou para entender.','- REVELAÇÃO: o que quase ninguém conta sobre isso, mostrando que eu entendo do assunto.','- EXEMPLO: uma situação do dia a dia que deixa a ideia clara.','- CHAMADA: convide para me seguir e diga o que a pessoa vai ganhar seguindo.'],
-    ensinar:['- PROMESSA: o que a pessoa vai conseguir fazer no fim do vídeo.','- PASSO A PASSO: 3 passos curtos e práticos, que ela consegue aplicar hoje.','- ERRO COMUM: o que faz dar errado e como evitar.','- CHAMADA: peça para salvar o vídeo e me seguir para o próximo passo.']
+  const cta=palavra?'comenta '+palavra:'comenta [crie uma palavra curta ligada ao tema]';
+  const ESTRUTURAS={
+    pergunta:'PERGUNTA DO CLIENTE: a dúvida como ele falaria > por que quase todo mundo erra nisso > a resposta clara > o que fazer na prática > chamada.',
+    erro:'ERRO ESCONDIDO: a cena do dia a dia > o erro que ele não percebe > o que esse erro causa > o jeito certo > chamada.',
+    dica:'DICA PRONTA COM VIRADA: uma dica que dá para usar hoje > o que muda quando ele usa > "só que isso resolve só uma parte" > o que ainda falta, ligado ao que eu vendo > chamada.',
+    contraste:'ANTES E DEPOIS: como ele faz hoje > como fica do jeito certo > o que mudou entre um e outro > o primeiro passo > chamada.',
+    crenca:'CRENÇA QUEBRADA: o que ele acredita > por que parece verdade > o que acontece de fato > o que fazer no lugar > chamada.',
+    passos:'PASSO A PASSO: o que ele vai conseguir fazer > passo 1 > passo 2 > passo 3 > o erro que estraga tudo > chamada.'
+  };
+  const usar={vender:['pergunta','erro','dica','contraste'],atrair:['pergunta','erro','contraste','crenca'],ensinar:['passos']}[obj];
+  const chamada={
+    vender:'peça "'+cta+'" e diga o que ela recebe, exatamente como está nos DADOS. Ligue ao que eu vendo dentro dessa mesma frase ou na frase anterior.',
+    atrair:'convide para me seguir e diga o que ela vai aprender comigo.',
+    ensinar:'peça para salvar o vídeo e me seguir para o próximo passo.'
   }[obj];
   return [
-'Você é roteirista de Reels que convertem para especialistas. Escreva um roteiro para eu gravar falando para a câmera, com o objetivo de fazer quem assiste agir.',
-'','DADOS',dados,'',
-'ENTREGUE UMA ÚNICA VERSÃO PRONTA, em JSON, com estas 3 chaves:',
-'- "tela": o texto para escrever no vídeo, até 6 palavras, falando da dor ou do desejo do público.',
-'- "falas": lista com as frases que eu falo, do gancho até a chamada, uma frase por item, sem títulos, sem marcações e sem nomes das partes. Comece pelo gancho mais forte (dor, curiosidade ou contrário ao senso comum) e siga esta estrutura:',...estrutura,
-'- "legenda": um gancho de uma linha, um parágrafo curto e a mesma chamada do vídeo.',
-'Não dê opções nem explicações. Só o JSON.',
-'','REGRAS',
-'- O tamanho do roteiro é livre: use o necessário para o tema, sem enrolar.',
-'- Fale com UMA pessoa, usando "você".',
-'- Frases curtas, de até 12 palavras, uma por linha, para eu ler em voz alta.',
-'- Linguagem do dia a dia, sem termo técnico sem explicar.',
-'- Cada frase tem que dar motivo para a pessoa continuar assistindo.',
-'- Não invente número, estudo nem depoimento.',
-'- Cada linha precisa caber em uma respiração.'
+'Você é o roteirista de Reels de um especialista. Seu trabalho é fazer um desconhecido parar, entender, confiar e agir. Vou gravar falando para a câmera.',
+'','DADOS',dados,
+'','PENSE NESTA ORDEM',
+'1. Qual é a dúvida ou o incômodo real desse público sobre o tema, com as palavras que ele usaria numa conversa?',
+'2. Qual estrutura conta melhor esse tema?',...usar.map(k=>'   - '+ESTRUTURAS[k]),
+'3. Crie 5 ganchos diferentes e escolha o que mais faria esse público parar.',
+'4. Escreva as falas.',
+'5. Releia como um espectador apressado. Corte o que repete, o que é óbvio e o que soa como texto de empresa.',
+'','GANCHO (a primeira frase)',
+'- Até 12 palavras, fácil de falar.',
+'- O público se reconhece na hora: uma cena, uma dúvida ou uma frase que ele mesmo diria.',
+'- Abre uma curiosidade e não entrega a resposta.',
+'- Fraco: "Organizar as finanças é importante." Forte: "Sua empresa vende. Então por que nunca sobra para você?"',
+'- Fraco: "Dormir bem faz diferença." Forte: "Você dorme oito horas e acorda cansada?"',
+'- Os exemplos mostram o nível. Não copie.',
+'- Proibido: conselho, definição, "você já pensou", "tem um detalhe importante", "você sabia que", "neste vídeo", "o segredo que ninguém conta".',
+'','FALAS',
+'- De 9 a 14 frases, o que dá de 30 a 50 segundos.',
+'- Cada frase tem até 14 palavras, cabe em uma respiração e puxa a próxima.',
+'- Fale com UMA pessoa, usando "você", como numa conversa.',
+'- Responda de verdade ao tema, com uma orientação específica que só quem é da área daria.',
+'- Dê a orientação uma vez só. Não repita com outras palavras.',
+'- Uma cena ou exemplo concreto do dia a dia desse público, no máximo.',
+'- Troque termo técnico por palavra comum. Se precisar dele, explique na mesma frase.',
+'- A ÚLTIMA frase é a chamada: '+chamada+' Nada depois dela.',
+'','VERDADE',
+'- Não invente número, estudo, lei, depoimento, cliente, paciente nem história que aconteceu comigo. Para dar exemplo, use "imagina que você...".',
+'- Não prometa resultado garantido.',
+'- Não ofereça checklist, guia, aula, desconto nem brinde que não esteja nos DADOS.',
+'- Se a resposta depende do caso, diga isso uma vez, em frase simples.',
+'','RESPONDA SÓ COM JSON, com estas chaves, nesta ordem:',
+'- "estrutura": o nome da estrutura escolhida.',
+'- "ganchos": lista com os 5 ganchos.',
+'- "tela": texto para o começo do vídeo, até 6 palavras. Faz sentido sem som, provoca curiosidade, não repete o gancho e não entrega a resposta.',
+'- "falas": lista com as frases que eu falo, uma por item. A primeira é o gancho escolhido. Sem títulos, sem marcações e sem o nome das partes.',
+'- "legenda": uma linha que prende, um parágrafo curto que ajuda quem só lê e a mesma chamada do vídeo.'
   ].join('\n');
 }
 async function copy(t){
@@ -1162,6 +1203,7 @@ async function criarRoteiro(){
     const falas=(Array.isArray(o.falas)?o.falas:String(o.falas).split('\n')).map(limpa).filter(Boolean).join('\n');
     const s=$('scriptText');s.value=falas;s.dispatchEvent(new Event('input',{bubbles:true}));
     $('outTela').textContent=limpa(o.tela||'');$('outFalas').textContent=falas;$('outLegenda').textContent=String(o.legenda||'').trim();
+    ganchosGen=(Array.isArray(o.ganchos)?o.ganchos:[]).map(limpa).filter(Boolean);falasGen=falas.split('\n');renderGanchos();
     $('genOut').hidden=false;
     if(d.usados!=null&&d.limite){const f=d.limite-d.usados,u=$('genUso');u.hidden=false;u.textContent='Você usou '+d.usados+' de '+d.limite+' usos de IA este mês.'+(f<=Math.ceil(d.limite*0.1)?' Restam só '+f+'. No dia 1º renova.':'')}
     msg('genIAMsg','Pronto! Seu roteiro está criado. Veja as 3 partes logo abaixo.',true);
@@ -1169,9 +1211,56 @@ async function criarRoteiro(){
   }catch(_){msg('genIAMsg','Sem conexão. Confira a internet e tente de novo.',false)}
   finally{b.disabled=false;if(b2)b2.disabled=false;b.textContent='Criar meu roteiro'}
 }
+/* ---------- "Não sei sobre o que falar": 10 dúvidas de cliente sugeridas pela IA ---------- */
+async function sugerirDuvidas(){
+  const nicho=$('gNicho').value==='outro'?val('gNichoOutro',''):$('gNicho').value;
+  const pub=val('gPublico',''),vende=val('gVende','');
+  if(!pub&&!vende){msg('duvMsg','Preencha o público ou o que você vende, para as ideias saírem certeiras.',false);return}
+  const b=$('btnDuvidas');b.disabled=true;b.textContent='Pensando nas dúvidas…';msg('duvMsg','Isso leva uns 10 a 20 segundos.',true);$('duvLista').hidden=true;
+  try{
+    const t=window.roteiroVoxToken?await window.roteiroVoxToken():null;
+    if(!t){msg('duvMsg','Sua sessão expirou. Saia e entre de novo.',false);return}
+    const prompt=['Você é um estrategista de conteúdo. Liste 10 dúvidas que um cliente real tem ANTES de comprar ou contratar.',
+      'Nicho: '+(nicho||'[não informado]'),'Público: '+(pub||'[não informado]'),'O que a pessoa vende: '+(vende||'[não informado]'),'',
+      'REGRAS:','- Escreva cada dúvida do jeito que o CLIENTE fala, em português simples, como pergunta ou frase curta (até 14 palavras).',
+      '- Cada dúvida tem que dar um vídeo de 30 a 40 segundos.','- Nada de termo técnico sem explicar. Sem número, lei ou pesquisa inventados.',
+      '- Não escreva que são as mais buscadas nem que estão em alta. São ideias suas.','- As 10 dúvidas têm que ser diferentes entre si.','',
+      'RESPONDA SÓ COM JSON: {"duvidas":["...","...", ... 10 itens]}'].join('\n');
+    const r=await fetch(MOTOR_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:MOTOR_KEY},body:JSON.stringify({acao:'texto',prompt,json:true})});
+    let d={};try{d=await r.json()}catch(_){}
+    if(r.status===429){msg('duvMsg','Você usou os '+(d.limite||'')+' usos de IA do seu plano neste mês. No dia 1º libera de novo.',false);return}
+    if(r.status===403){msg('duvMsg','Sua assinatura não está ativa.',false);return}
+    if(!r.ok||!d.texto){msg('duvMsg','A IA não respondeu agora. Tente de novo em instantes.',false);return}
+    let o=null;try{o=JSON.parse(d.texto)}catch(_){}
+    const lista=(o&&Array.isArray(o.duvidas)?o.duvidas:[]).map(x=>String(x).replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/\*\*|__|`/g,'').trim()).filter(Boolean).slice(0,10);
+    if(!lista.length){msg('duvMsg','A IA respondeu fora do formato. Toque de novo.',false);return}
+    const box=$('duvLista');box.textContent='';
+    lista.forEach(x=>{const bt=document.createElement('button');bt.type='button';bt.className='ghost';bt.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;white-space:normal';bt.textContent=x;
+      bt.onclick=()=>{const g=$('gTema');g.value=x;g.dispatchEvent(new Event('input',{bubbles:true}));msg('duvMsg','Tema preenchido: "'+x+'". Quer outro? Toque em outra dúvida.',true);g.scrollIntoView({behavior:'smooth',block:'center'})};
+      box.appendChild(bt)});
+    box.hidden=false;msg('duvMsg','Toque na dúvida que você quer virar vídeo. Ela preenche o tema.',true);
+    if(d.usados!=null&&d.limite){const f=d.limite-d.usados,u=$('genUso');u.hidden=false;u.textContent='Você usou '+d.usados+' de '+d.limite+' usos de IA este mês.'+(f<=Math.ceil(d.limite*0.1)?' Restam só '+f+'. No dia 1º renova.':'')}
+  }catch(_){msg('duvMsg','Sem conexão. Confira a internet e tente de novo.',false)}
+  finally{b.disabled=false;b.textContent='Não sei sobre o que falar'}
+}
+$('btnDuvidas').onclick=sugerirDuvidas;
 $('genIA').onclick=criarRoteiro;
 $('genAgain').onclick=criarRoteiro;
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const ok=await copy($(b.dataset.copy).textContent);const o=b.textContent;b.textContent=ok?'Copiado ✓':'Selecione e copie';setTimeout(()=>b.textContent=o,1800)});
+
+/* ---------- Outros ganchos (troca a 1ª frase, sem gastar IA) ---------- */
+let ganchosGen=[],falasGen=[];
+const normG=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
+function renderGanchos(){
+  const box=$('outGanchos'),wrap=$('outGanchosBox');box.textContent='';
+  const usado=normG(falasGen[0]||'');
+  const outros=ganchosGen.filter((g,i,a)=>normG(g)!==usado&&a.findIndex(x=>normG(x)===normG(g))===i);
+  wrap.hidden=!outros.length;
+  outros.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;white-space:normal';b.textContent=g;
+    b.onclick=()=>{const antigo=falasGen[0];if(antigo&&!ganchosGen.some(x=>normG(x)===normG(antigo)))ganchosGen.push(antigo);falasGen[0]=g;const t=falasGen.join('\n');
+      $('outFalas').textContent=t;const s=$('scriptText');s.value=t;s.dispatchEvent(new Event('input',{bubbles:true}));renderGanchos()};
+    box.appendChild(b)});
+}
 /* exemplos cinza que mudam com o nicho */
 const EX={
 'Dentista':['mulheres de 30 a 50 anos com vergonha do sorriso','clareamento a laser no consultório','por que o clareamento caseiro pode piorar a sensibilidade','SORRISO'],
@@ -1189,6 +1278,34 @@ const EX={
 'outro':['quem é o seu cliente ideal','o seu serviço ou produto','o assunto que você vai falar neste vídeo','PALAVRA']};
 function exemplos(){const e=EX[$('gNicho').value]||EX.outro;['gPublico','gVende','gTema','gPalavra'].forEach((id,i)=>$(id).placeholder='Ex.: '+e[i])}
 $('gNicho').addEventListener('change',exemplos);exemplos();
+/* ---------- Perfil único com Reels e Stories (nicho, público, o que vende): vale a última edição ---------- */
+const PERFIL_KEY='msia-perfil',NICHOS=[...$('gNicho').options].map(o=>o.value).filter(v=>v!=='outro');
+const normN=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function lerPerfil(){try{return JSON.parse(localStorage.getItem(PERFIL_KEY)||'{}')||{}}catch(e){return {}}}
+function nichoAtual(){return $('gNicho').value==='outro'?$('gNichoOutro').value.trim():$('gNicho').value}
+function enviarPerfil(){
+  const t=Date.now(),p=lerPerfil();
+  p.nicho=nichoAtual();p.pub=$('gPublico').value;p.vende=$('gVende').value;p.t=t;
+  try{localStorage.setItem(PERFIL_KEY,JSON.stringify(p))}catch(e){}
+  st.set('gen._t',String(t));st.set('gen._ap',String(t));
+}
+function puxarPerfil(){
+  const p=lerPerfil(),t=Number(p.t)||0;
+  if(!t||t<=Math.max(Number(st.get('gen._ap','0'))||0,Number(st.get('gen._t','0'))||0))return;
+  const ativo=document.activeElement&&document.activeElement.id;
+  const set=(id,v)=>{if(ativo===id)return;$(id).value=v;st.set('gen.'+id,v)};
+  const n=String(p.nicho||'').trim();
+  if(n){const m=NICHOS.find(x=>normN(x)===normN(n));if(m)set('gNicho',m);else{set('gNicho','outro');set('gNichoOutro',n)}}
+  if(typeof p.pub==='string')set('gPublico',p.pub);
+  if(typeof p.vende==='string')set('gVende',p.vende);
+  st.set('gen._ap',String(t));sync();exemplos();
+}
+['gNicho','gNichoOutro','gPublico','gVende'].forEach(id=>{$(id).addEventListener('input',enviarPerfil);$(id).addEventListener('change',enviarPerfil)});
+window.addEventListener('storage',e=>{if(e.key===PERFIL_KEY)puxarPerfil()});
+window.addEventListener('focus',puxarPerfil);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxarPerfil()});
+puxarPerfil();
+
 
 /* ---------- Trazer as falas de volta ---------- */
 function extract(raw){
