@@ -401,7 +401,7 @@ if(parte==='voz'){
           <input id="gTema" type="text" placeholder="Ex.: por que o clareamento caseiro pode piorar a sensibilidade">
           <small class="hint">O assunto. Não precisa escrever o gancho nem a pergunta, a IA cria.</small>
         </label>
-        <div class="wide" id="exTema"><small class="hint" style="display:block">Exemplos para este tipo. Toque para usar (não gasta IA):</small><div id="exTemaLista"></div></div>
+        <div class="wide" id="exTema" style="display:none"><small class="hint" style="display:block">Exemplos para este tipo. Toque para usar (não gasta IA):</small><div id="exTemaLista"></div></div>
         <div class="wide" id="duvBox">
           <button type="button" class="ghost" id="btnDuvidas">Não sei sobre o que falar</button>
           <small class="hint" style="display:block;margin-top:6px">A IA sugere 10 assuntos em que seu cliente se reconhece. São ideias da IA, não uma pesquisa do que está em alta. Gasta 1 uso de IA.</small>
@@ -1141,12 +1141,13 @@ function buildPrompt(){
     demo:'DEMONSTRAÇÃO: abra com o resultado, por exemplo "Olha o que [produto] faz com uma frase minha" > o que eu faço, passo a passo na tela > o que aparece > para quem serve > chamada. Use SÓ passos e funções que estão em "O que eu vendo". Não invente passo (como escolher entre versões), não dê dica solta e não explique o assunto. Só mostre o produto funcionando.'
   };
   const usar={comercial:['dica','erro'],educativo:['passos','pergunta'],autoridade:['crenca','erro','contraste'],conexao:['conexao'],demonstracao:['demo']}[obj];
+  const fecho='feche com DUAS frases curtas, separadas. A primeira diz, em até 16 palavras, o que o produto faz para o problema deste tema, usando só o que está nos DADOS, sem listar funções e sem copiar o campo inteiro. A segunda é a chamada: peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, em até 10 palavras. Não peça mais nada e não venda mais nada.';
   const chamada={
-    comercial:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, em uma frase, diga o que ainda falta e que eu ajudo com isso. Ligue a UM só item do que eu vendo, o que mais resolve esse tema. Nunca liste tudo o que eu vendo e nunca copie o campo inteiro. Diga o que é esse item em uma frase simples, como alguém de fora entenderia, usando pelo menos 2 coisas que ele faz, exatamente como estão em "O que eu vendo". Não encurte para uma só.',
-    demonstracao:'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS. Antes disso, diga para quem o produto serve. Fale de UM só item do que eu vendo e diga o que ele é em uma frase simples.',
-    educativo:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, e em até 10 palavras o que é o produto, com UMA função só (por exemplo, o link do Nome, o app que cria roteiros). A frase da chamada tem no máximo 14 palavras. Use só UMA chamada, não peça também outra coisa. Não venda nada além disso.':'peça para salvar e me seguir para o próximo passo.',
-    autoridade:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, e em até 10 palavras o que é o produto, com UMA função só (por exemplo, o link do Nome, o app que cria roteiros). A frase da chamada tem no máximo 14 palavras. Use só UMA chamada, não peça também outra coisa. Não venda nada além disso.':'convide para me seguir e diga que assunto ela vai ver comigo.',
-    conexao:palavra?'peça "'+ctaTxt+'" e diga o que ela recebe, exatamente como está nos DADOS, e em até 10 palavras o que é o produto, com UMA função só (por exemplo, o link do Nome, o app que cria roteiros). A frase da chamada tem no máximo 14 palavras. Use só UMA chamada, não peça também outra coisa. Não venda nada além disso.':'convide a pessoa a contar nos comentários a própria experiência e a me seguir.'
+    comercial:fecho,
+    demonstracao:fecho,
+    educativo:palavra?fecho:'peça para salvar e me seguir para o próximo passo.',
+    autoridade:palavra?fecho:'convide para me seguir e diga que assunto ela vai ver comigo.',
+    conexao:palavra?fecho:'convide a pessoa a contar nos comentários a própria experiência e a me seguir.'
   }[obj];
   const comercial=obj==='comercial';
   const EXEMPLOS={
@@ -1203,7 +1204,7 @@ comercial?'- A venda entra como o próximo passo natural. Nunca soa como propaga
 '- Troque termo técnico por palavra comum. Se precisar dele, explique na mesma frase.',
 '- Evite, ou explique na hora, palavras como gancho, CTA, chamada para ação, pauta, copy, funil, engajamento, persona e storytelling. Quem assiste não é do meio de marketing.',
 '- Fale com o público dos DADOS. Se o que eu vendo for para empresas mas o público for pessoa, fale com a pessoa.',
-'- A ÚLTIMA frase é a chamada: '+chamada+' Nada depois dela.',
+'- A ÚLTIMA frase é a chamada. No fim, '+chamada+' Nada depois dela.',
 '','VERDADE',
 '- Não invente número, estudo, lei, depoimento, cliente, paciente nem história que aconteceu comigo. Para dar exemplo, use "imagina que você...".',
 '- Não prometa resultado garantido.',
