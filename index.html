@@ -410,9 +410,9 @@ if(parte==='voz'){
         </div>
         <details class="wide" id="maisOpc" style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Mais opções (se quiser)</summary>
           <div style="display:grid;gap:12px;margin-top:8px">
-        <label for="gTom">Tom
+        <label for="gTom">Estilo de fala
           <select id="gTom">
-            <option>acolhedor e direto</option><option>firme e objetivo</option><option>leve e bem-humorado</option><option>didático e técnico</option>
+            <option value="direto">Direto e prático</option><option value="simples">Simples e goiano</option><option value="calmo">Calmo e elegante</option><option value="curioso">Curioso e revelador</option><option value="passo">Passo a passo animado</option>
           </select>
         </label>
         <label for="gPalavra" id="gPalavraWrap">Palavra para comentar
@@ -1111,10 +1111,18 @@ $('srcOwn').onclick=()=>pick('own');
 const fields=['gNicho','gNichoOutro','gObj','gTom','gPublico','gVende','gTema','gPalavra','gRecebe'];
 for(const f of fields){const v=st.get('gen.'+f,null);if(v!==null)$(f).value=v;$(f).addEventListener('input',()=>st.set('gen.'+f,$(f).value));$(f).addEventListener('change',()=>{st.set('gen.'+f,$(f).value);sync()})}
 {const o=$('gObj'),ok=[...o.options].map(x=>x.value),mp={vender:'comercial',atrair:'autoridade',ensinar:'educativo'};if(!ok.includes(o.value))o.value=mp[o.value]||'comercial'}
+{const o=$('gTom'),ok=[...o.options].map(x=>x.value),mp={'acolhedor e direto':'calmo','firme e objetivo':'direto','leve e bem-humorado':'simples','didático e técnico':'passo'};if(!ok.includes(o.value)){o.value=mp[st.get('gen.gTom','')]||'direto'}}
 function sync(){$('gNichoOutroWrap').hidden=$('gNicho').value!=='outro';}
 sync();
 
 function val(id,fallback){const v=$(id).value.trim();return v||fallback}
+const TONS={
+  simples:'simples e goiano, da roça. Fale como goiano de verdade explicando para uma amiga na cozinha: palavras do dia a dia, frases bem curtas, bronca com carinho e piada seca, de cara séria. Use "cê" e expressões como trem, uai, viu, sô, tá doida e pira não, espalhadas pelo roteiro. Nunca repita a mesma expressão na mesma frase e não termine as frases com "uai". Nenhum termo técnico e nada de deboche de quem é da roça. Mostra do jeito (não copie): "Pediu torto? Vem errado." "Ficou ruim? Reclama. Ela nem chora." "Senha e documento? Tá doida?" "Mostra um exemplo do trem que cê quer."',
+  calmo:'calmo e elegante. Voz de quem tem autoridade e não tem pressa. Português bem cuidado, frases completas, uma ideia por frase, com espaço para pausa. Organize em "Primeira coisa", "Segunda coisa" quando houver lista. Sem gíria regional, sem exclamação e sem piada. Use palavras que todo mundo entende.',
+  curioso:'curioso e revelador. Mostre algo que pouca gente testou e dê o que fazer na hora, com a frase exata para a pessoa usar. Tom de quem está mostrando uma descoberta, com uma pergunta que faz pensar. Não prometa segredo nem milagre.',
+  direto:'direto e prático. Comece por uma dica útil que funciona sozinha, sem rodeio, e depois faça uma virada clara para o que importa de verdade. Frases curtas e emendadas, quase sem pausa, com firmeza.',
+  passo:'passo a passo animado. Ritmo rápido e energia alta. Uma ação por frase, começando pelo verbo (ex.: abre, entra, escolhe, envia). A pessoa acompanha olhando a tela, então explique pouco e mostre o próximo passo.'
+};
 function buildPrompt(){
   const nicho=$('gNicho').value==='outro'?val('gNichoOutro','[seu nicho]'):$('gNicho').value;
   const obj=$('gObj').value;
@@ -1127,7 +1135,7 @@ function buildPrompt(){
     'Tema: '+val('gTema','[o assunto do vídeo]'),
     'Tipo de conteúdo: '+({comercial:'comercial (levar a pessoa a comprar ou chamar)',educativo:'educativo (ensinar um passo)',autoridade:'autoridade (mostrar que eu entendo do assunto)',conexao:'conexão (a pessoa se reconhece em mim)',demonstracao:'demonstração (mostrar o produto funcionando)'}[obj]),
     usaCta?'O que a pessoa recebe ao comentar: '+val('gRecebe','não informado. Prometa só que eu respondo no direct. Não ofereça mais nada'):null,
-    'Tom: '+$('gTom').value
+    'Estilo de fala: '+(TONS[$('gTom').value]||TONS.direto)
   ].filter(Boolean).join('\n');
   const ctaTxt=palavra?'comenta '+palavra:'comenta [crie uma palavra curta ligada ao tema]';
   const ESTRUTURAS={
