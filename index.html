@@ -389,6 +389,11 @@ if(parte==='voz'){
             <option value="demonstracao">Demonstração: mostra o produto funcionando</option>
           </select>
         </label>
+        <label for="gTom">Estilo de fala
+          <select id="gTom">
+            <option value="direto">Direto e prático</option><option value="simples">Simples e goiano</option><option value="calmo">Calmo e elegante</option><option value="curioso">Curioso e revelador</option><option value="passo">Passo a passo animado</option>
+          </select>
+        </label>
         <label for="gPublico" class="wide">Para quem é o conteúdo
           <input id="gPublico" type="text" placeholder="Ex.: mulheres de 30 a 50 anos com vergonha do sorriso">
           <small class="hint">Quem você quer que assista. Quanto mais claro, melhor o roteiro.</small>
@@ -410,11 +415,6 @@ if(parte==='voz'){
         </div>
         <details class="wide" id="maisOpc" style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Mais opções (se quiser)</summary>
           <div style="display:grid;gap:12px;margin-top:8px">
-        <label for="gTom">Estilo de fala
-          <select id="gTom">
-            <option value="direto">Direto e prático</option><option value="simples">Simples e goiano</option><option value="calmo">Calmo e elegante</option><option value="curioso">Curioso e revelador</option><option value="passo">Passo a passo animado</option>
-          </select>
-        </label>
         <label for="gPalavra" id="gPalavraWrap">Palavra para comentar
           <input id="gPalavra" type="text" placeholder="Ex.: SORRISO">
         </label>
@@ -1117,7 +1117,7 @@ sync();
 
 function val(id,fallback){const v=$(id).value.trim();return v||fallback}
 const TONS={
-  simples:'simples e goiano, da roça. Fale como goiano de verdade explicando para uma amiga na cozinha: palavras do dia a dia, frases bem curtas, bronca com carinho e piada seca, de cara séria. Use "cê" e expressões como trem, uai, viu, sô, tá doida e pira não, espalhadas pelo roteiro. Nunca repita a mesma expressão na mesma frase e não termine as frases com "uai". Nenhum termo técnico e nada de deboche de quem é da roça. Mostra do jeito (não copie): "Pediu torto? Vem errado." "Ficou ruim? Reclama. Ela nem chora." "Senha e documento? Tá doida?" "Mostra um exemplo do trem que cê quer."',
+  simples:'simples e goiano, da roça. Fale como goiano de verdade explicando para uma amiga na cozinha: palavras do dia a dia, frases bem curtas, bronca com carinho e piada seca, de cara séria. Use "cê" e expressões como trem, uai, viu, sô, tá doida e pira não, espalhadas pelo roteiro. Nunca repita a mesma expressão na mesma frase e nunca pendure a expressão no fim da frase (errado: "sem somar nada, sô", "essa conferida, viu"): ela entra no começo ou no meio, no lugar de uma palavra comum. Dê ordem do jeito falado: abre, tira, manda, pede, confere (nunca abra, tire, envie, peça, compare). Ponha pelo menos uma piada seca ou uma bronca com carinho. Dê cada aviso uma vez só. Nenhum termo técnico e nada de deboche de quem é da roça. Mostra do jeito (não copie): "Pediu torto? Vem errado." "Ficou ruim? Reclama. Ela nem chora." "Senha e documento? Tá doida?" "Mostra um exemplo do trem que cê quer."',
   calmo:'calmo e elegante. Voz de quem tem autoridade e não tem pressa. Português bem cuidado, frases completas, uma ideia por frase, com espaço para pausa. Organize em "Primeira coisa", "Segunda coisa" quando houver lista. Sem gíria regional, sem exclamação e sem piada. Use palavras que todo mundo entende.',
   curioso:'curioso e revelador. Mostre algo que pouca gente testou e dê o que fazer na hora, com a frase exata para a pessoa usar. Tom de quem está mostrando uma descoberta, com uma pergunta que faz pensar. Não prometa segredo nem milagre.',
   direto:'direto e prático. Comece por uma dica útil que funciona sozinha, sem rodeio, e depois faça uma virada clara para o que importa de verdade. Frases curtas e emendadas, quase sem pausa, com firmeza.',
